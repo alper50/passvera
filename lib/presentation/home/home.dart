@@ -62,7 +62,7 @@ class HomeView extends StatelessWidget {
           ),
           BlocListener<HomeActionBloc, HomeActionState>(
             listener: (context, state) {
-              state.verifyFailureOrSucces.fold(
+              state.verifyFailureOrSuccess.fold(
                 () => null,
                 (either) => either.fold((failure) {
                   showMySnackBar(
@@ -70,7 +70,7 @@ class HomeView extends StatelessWidget {
                     context: context,
                     message: failure.message,
                   );
-                }, (succes) {
+                }, (success) {
                   Navigator.of(context).pop();
                   context.read<HomeBloc>().add(const HomeEvent.getAllValues());
                 }),
@@ -149,23 +149,23 @@ class _ScaffoldViewState extends State<ScaffoldView>
       return;
     }
 
-    final controllerAppKey = TextEditingController();
-    final controllerAppValue = TextEditingController();
-
     showFormDialog(
       context: context,
-      onPressed: ({required tag, required colorValue}) {
+      onPressed: ({
+        required appKey,
+        required appValue,
+        required tag,
+        required colorValue,
+      }) {
         context.read<HomeActionBloc>().add(
               HomeActionEvent.encryptValue(
-                appKey: controllerAppKey.text,
-                appValue: controllerAppValue.text,
+                appKey: appKey,
+                appValue: appValue,
                 tag: tag,
                 colorValue: colorValue,
               ),
             );
       },
-      controllerAppKey: controllerAppKey,
-      controllerAppValue: controllerAppValue,
     );
   }
 

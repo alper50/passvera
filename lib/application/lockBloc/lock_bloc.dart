@@ -52,20 +52,13 @@ class LockBloc extends Bloc<LockEvent, AppLockState> {
           emit(state.copyWith(isLoading: true, verifyFailureOrSuccess: none()));
           final result = await _lockRepository.verifyPin(pin: e.pin);
           result.fold(
-            (failure) {
-              final remaining = failure.maybeWhen(
-                unexpected: (_) => state.lockoutRemainingSeconds,
-                lockedOut: (seconds) => seconds,
-                orElse: () => 0,
-              );
-              emit(
-                state.copyWith(
-                  isLoading: false,
-                  lockoutRemainingSeconds: remaining,
-                  verifyFailureOrSuccess: optionOf(Left(failure)),
-                ),
-              );
-            },
+            (failure) => emit(
+              state.copyWith(
+                isLoading: false,
+                lockoutRemainingSeconds: _lockoutFromFailure(failure),
+                verifyFailureOrSuccess: optionOf(Left(failure)),
+              ),
+            ),
             (success) => emit(
               state.copyWith(
                 isLoading: false,
@@ -125,6 +118,7 @@ class LockBloc extends Bloc<LockEvent, AppLockState> {
             (failure) => emit(
               state.copyWith(
                 isLoading: false,
+                lockoutRemainingSeconds: _lockoutFromFailure(failure),
                 updateFailureOrSuccess: optionOf(Left(failure)),
               ),
             ),
@@ -132,6 +126,7 @@ class LockBloc extends Bloc<LockEvent, AppLockState> {
               state.copyWith(
                 isLoading: false,
                 isPinEnabled: true,
+                lockoutRemainingSeconds: 0,
                 updateFailureOrSuccess: optionOf(Right(success)),
               ),
             ),
@@ -145,6 +140,7 @@ class LockBloc extends Bloc<LockEvent, AppLockState> {
             (failure) => emit(
               state.copyWith(
                 isLoading: false,
+                lockoutRemainingSeconds: _lockoutFromFailure(failure),
                 removeFailureOrSuccess: optionOf(Left(failure)),
               ),
             ),
@@ -152,6 +148,7 @@ class LockBloc extends Bloc<LockEvent, AppLockState> {
               state.copyWith(
                 isLoading: false,
                 isPinEnabled: false,
+                lockoutRemainingSeconds: 0,
                 removeFailureOrSuccess: optionOf(Right(success)),
               ),
             ),
@@ -171,4 +168,10 @@ class LockBloc extends Bloc<LockEvent, AppLockState> {
       );
     });
   }
+
+  int _lockoutFromFailure(LockFailure failure) => failure.maybeWhen(
+        unexpected: (_) => state.lockoutRemainingSeconds,
+        lockedOut: (seconds) => seconds,
+        orElse: () => 0,
+      );
 }

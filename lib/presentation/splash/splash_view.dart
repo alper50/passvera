@@ -40,7 +40,7 @@ class SplashViewBody extends StatelessWidget {
               onboardNotShowed: (_) {
                 AutoRouter.of(context).replace(const OnboardRoute());
               },
-              onboarShowed: (_) {
+              onboardShowed: (_) {
                 context.read<LockBloc>().add(const LockEvent.checkPinStatus());
               },
             );

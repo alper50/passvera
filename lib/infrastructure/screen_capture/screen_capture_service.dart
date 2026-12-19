@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 /// Native screenshot control (see MainActivity / AppDelegate). Android 14+
 /// lifts FLAG_SECURE and reports screenshots; iOS never blocks them and
 /// only reports. Other platforms have no channel: nothing is allowed.
-@LazySingleton()
+@lazySingleton
 class ScreenCaptureService {
   static const MethodChannel _channel =
       MethodChannel('com.passvera.app/screen_capture');

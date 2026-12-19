@@ -415,9 +415,9 @@ extension HomeStatePatterns on HomeState {
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_Initial value)? initial,
-    TResult Function(_LoadingFarmOverviews value)? valuesLoading,
-    TResult Function(_LoadSucces value)? loadSucces,
-    TResult Function(_LoadSuccesEmpty value)? loadSuccesEmpty,
+    TResult Function(_ValuesLoading value)? valuesLoading,
+    TResult Function(_LoadSuccess value)? loadSuccess,
+    TResult Function(_LoadSuccessEmpty value)? loadSuccessEmpty,
     TResult Function(_LoadFailed value)? loadFailed,
     required TResult orElse(),
   }) {
@@ -425,12 +425,12 @@ extension HomeStatePatterns on HomeState {
     switch (_that) {
       case _Initial() when initial != null:
         return initial(_that);
-      case _LoadingFarmOverviews() when valuesLoading != null:
+      case _ValuesLoading() when valuesLoading != null:
         return valuesLoading(_that);
-      case _LoadSucces() when loadSucces != null:
-        return loadSucces(_that);
-      case _LoadSuccesEmpty() when loadSuccesEmpty != null:
-        return loadSuccesEmpty(_that);
+      case _LoadSuccess() when loadSuccess != null:
+        return loadSuccess(_that);
+      case _LoadSuccessEmpty() when loadSuccessEmpty != null:
+        return loadSuccessEmpty(_that);
       case _LoadFailed() when loadFailed != null:
         return loadFailed(_that);
       case _:
@@ -454,21 +454,21 @@ extension HomeStatePatterns on HomeState {
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
     required TResult Function(_Initial value) initial,
-    required TResult Function(_LoadingFarmOverviews value) valuesLoading,
-    required TResult Function(_LoadSucces value) loadSucces,
-    required TResult Function(_LoadSuccesEmpty value) loadSuccesEmpty,
+    required TResult Function(_ValuesLoading value) valuesLoading,
+    required TResult Function(_LoadSuccess value) loadSuccess,
+    required TResult Function(_LoadSuccessEmpty value) loadSuccessEmpty,
     required TResult Function(_LoadFailed value) loadFailed,
   }) {
     final _that = this;
     switch (_that) {
       case _Initial():
         return initial(_that);
-      case _LoadingFarmOverviews():
+      case _ValuesLoading():
         return valuesLoading(_that);
-      case _LoadSucces():
-        return loadSucces(_that);
-      case _LoadSuccesEmpty():
-        return loadSuccesEmpty(_that);
+      case _LoadSuccess():
+        return loadSuccess(_that);
+      case _LoadSuccessEmpty():
+        return loadSuccessEmpty(_that);
       case _LoadFailed():
         return loadFailed(_that);
     }
@@ -489,21 +489,21 @@ extension HomeStatePatterns on HomeState {
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_Initial value)? initial,
-    TResult? Function(_LoadingFarmOverviews value)? valuesLoading,
-    TResult? Function(_LoadSucces value)? loadSucces,
-    TResult? Function(_LoadSuccesEmpty value)? loadSuccesEmpty,
+    TResult? Function(_ValuesLoading value)? valuesLoading,
+    TResult? Function(_LoadSuccess value)? loadSuccess,
+    TResult? Function(_LoadSuccessEmpty value)? loadSuccessEmpty,
     TResult? Function(_LoadFailed value)? loadFailed,
   }) {
     final _that = this;
     switch (_that) {
       case _Initial() when initial != null:
         return initial(_that);
-      case _LoadingFarmOverviews() when valuesLoading != null:
+      case _ValuesLoading() when valuesLoading != null:
         return valuesLoading(_that);
-      case _LoadSucces() when loadSucces != null:
-        return loadSucces(_that);
-      case _LoadSuccesEmpty() when loadSuccesEmpty != null:
-        return loadSuccesEmpty(_that);
+      case _LoadSuccess() when loadSuccess != null:
+        return loadSuccess(_that);
+      case _LoadSuccessEmpty() when loadSuccessEmpty != null:
+        return loadSuccessEmpty(_that);
       case _LoadFailed() when loadFailed != null:
         return loadFailed(_that);
       case _:
@@ -532,8 +532,8 @@ extension HomeStatePatterns on HomeState {
             List<ApplicationModel> allValues,
             List<String> tags,
             String? selectedTag)?
-        loadSucces,
-    TResult Function()? loadSuccesEmpty,
+        loadSuccess,
+    TResult Function()? loadSuccessEmpty,
     TResult Function(Option<StorageFailure> storageFailureOrSuccessOption)?
         loadFailed,
     required TResult orElse(),
@@ -542,13 +542,13 @@ extension HomeStatePatterns on HomeState {
     switch (_that) {
       case _Initial() when initial != null:
         return initial();
-      case _LoadingFarmOverviews() when valuesLoading != null:
+      case _ValuesLoading() when valuesLoading != null:
         return valuesLoading();
-      case _LoadSucces() when loadSucces != null:
-        return loadSucces(
+      case _LoadSuccess() when loadSuccess != null:
+        return loadSuccess(
             _that.values, _that.allValues, _that.tags, _that.selectedTag);
-      case _LoadSuccesEmpty() when loadSuccesEmpty != null:
-        return loadSuccesEmpty();
+      case _LoadSuccessEmpty() when loadSuccessEmpty != null:
+        return loadSuccessEmpty();
       case _LoadFailed() when loadFailed != null:
         return loadFailed(_that.storageFailureOrSuccessOption);
       case _:
@@ -578,8 +578,8 @@ extension HomeStatePatterns on HomeState {
             List<ApplicationModel> allValues,
             List<String> tags,
             String? selectedTag)
-        loadSucces,
-    required TResult Function() loadSuccesEmpty,
+        loadSuccess,
+    required TResult Function() loadSuccessEmpty,
     required TResult Function(
             Option<StorageFailure> storageFailureOrSuccessOption)
         loadFailed,
@@ -588,13 +588,13 @@ extension HomeStatePatterns on HomeState {
     switch (_that) {
       case _Initial():
         return initial();
-      case _LoadingFarmOverviews():
+      case _ValuesLoading():
         return valuesLoading();
-      case _LoadSucces():
-        return loadSucces(
+      case _LoadSuccess():
+        return loadSuccess(
             _that.values, _that.allValues, _that.tags, _that.selectedTag);
-      case _LoadSuccesEmpty():
-        return loadSuccesEmpty();
+      case _LoadSuccessEmpty():
+        return loadSuccessEmpty();
       case _LoadFailed():
         return loadFailed(_that.storageFailureOrSuccessOption);
     }
@@ -621,8 +621,8 @@ extension HomeStatePatterns on HomeState {
             List<ApplicationModel> allValues,
             List<String> tags,
             String? selectedTag)?
-        loadSucces,
-    TResult? Function()? loadSuccesEmpty,
+        loadSuccess,
+    TResult? Function()? loadSuccessEmpty,
     TResult? Function(Option<StorageFailure> storageFailureOrSuccessOption)?
         loadFailed,
   }) {
@@ -630,13 +630,13 @@ extension HomeStatePatterns on HomeState {
     switch (_that) {
       case _Initial() when initial != null:
         return initial();
-      case _LoadingFarmOverviews() when valuesLoading != null:
+      case _ValuesLoading() when valuesLoading != null:
         return valuesLoading();
-      case _LoadSucces() when loadSucces != null:
-        return loadSucces(
+      case _LoadSuccess() when loadSuccess != null:
+        return loadSuccess(
             _that.values, _that.allValues, _that.tags, _that.selectedTag);
-      case _LoadSuccesEmpty() when loadSuccesEmpty != null:
-        return loadSuccesEmpty();
+      case _LoadSuccessEmpty() when loadSuccessEmpty != null:
+        return loadSuccessEmpty();
       case _LoadFailed() when loadFailed != null:
         return loadFailed(_that.storageFailureOrSuccessOption);
       case _:
@@ -667,13 +667,13 @@ class _Initial implements HomeState {
 
 /// @nodoc
 
-class _LoadingFarmOverviews implements HomeState {
-  const _LoadingFarmOverviews();
+class _ValuesLoading implements HomeState {
+  const _ValuesLoading();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _LoadingFarmOverviews);
+        (other.runtimeType == runtimeType && other is _ValuesLoading);
   }
 
   @override
@@ -687,8 +687,8 @@ class _LoadingFarmOverviews implements HomeState {
 
 /// @nodoc
 
-class _LoadSucces implements HomeState {
-  const _LoadSucces(
+class _LoadSuccess implements HomeState {
+  const _LoadSuccess(
       {required final List<ApplicationModel> values,
       required final List<ApplicationModel> allValues,
       required final List<String> tags,
@@ -724,14 +724,14 @@ class _LoadSucces implements HomeState {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  _$LoadSuccesCopyWith<_LoadSucces> get copyWith =>
-      __$LoadSuccesCopyWithImpl<_LoadSucces>(this, _$identity);
+  _$LoadSuccessCopyWith<_LoadSuccess> get copyWith =>
+      __$LoadSuccessCopyWithImpl<_LoadSuccess>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _LoadSucces &&
+            other is _LoadSuccess &&
             const DeepCollectionEquality().equals(other._values, _values) &&
             const DeepCollectionEquality()
                 .equals(other._allValues, _allValues) &&
@@ -750,16 +750,16 @@ class _LoadSucces implements HomeState {
 
   @override
   String toString() {
-    return 'HomeState.loadSucces(values: $values, allValues: $allValues, tags: $tags, selectedTag: $selectedTag)';
+    return 'HomeState.loadSuccess(values: $values, allValues: $allValues, tags: $tags, selectedTag: $selectedTag)';
   }
 }
 
 /// @nodoc
-abstract mixin class _$LoadSuccesCopyWith<$Res>
+abstract mixin class _$LoadSuccessCopyWith<$Res>
     implements $HomeStateCopyWith<$Res> {
-  factory _$LoadSuccesCopyWith(
-          _LoadSucces value, $Res Function(_LoadSucces) _then) =
-      __$LoadSuccesCopyWithImpl;
+  factory _$LoadSuccessCopyWith(
+          _LoadSuccess value, $Res Function(_LoadSuccess) _then) =
+      __$LoadSuccessCopyWithImpl;
   @useResult
   $Res call(
       {List<ApplicationModel> values,
@@ -769,11 +769,11 @@ abstract mixin class _$LoadSuccesCopyWith<$Res>
 }
 
 /// @nodoc
-class __$LoadSuccesCopyWithImpl<$Res> implements _$LoadSuccesCopyWith<$Res> {
-  __$LoadSuccesCopyWithImpl(this._self, this._then);
+class __$LoadSuccessCopyWithImpl<$Res> implements _$LoadSuccessCopyWith<$Res> {
+  __$LoadSuccessCopyWithImpl(this._self, this._then);
 
-  final _LoadSucces _self;
-  final $Res Function(_LoadSucces) _then;
+  final _LoadSuccess _self;
+  final $Res Function(_LoadSuccess) _then;
 
   /// Create a copy of HomeState
   /// with the given fields replaced by the non-null parameter values.
@@ -784,7 +784,7 @@ class __$LoadSuccesCopyWithImpl<$Res> implements _$LoadSuccesCopyWith<$Res> {
     Object? tags = null,
     Object? selectedTag = freezed,
   }) {
-    return _then(_LoadSucces(
+    return _then(_LoadSuccess(
       values: null == values
           ? _self._values
           : values // ignore: cast_nullable_to_non_nullable
@@ -807,13 +807,13 @@ class __$LoadSuccesCopyWithImpl<$Res> implements _$LoadSuccesCopyWith<$Res> {
 
 /// @nodoc
 
-class _LoadSuccesEmpty implements HomeState {
-  const _LoadSuccesEmpty();
+class _LoadSuccessEmpty implements HomeState {
+  const _LoadSuccessEmpty();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _LoadSuccesEmpty);
+        (other.runtimeType == runtimeType && other is _LoadSuccessEmpty);
   }
 
   @override
@@ -821,7 +821,7 @@ class _LoadSuccesEmpty implements HomeState {
 
   @override
   String toString() {
-    return 'HomeState.loadSuccesEmpty()';
+    return 'HomeState.loadSuccessEmpty()';
   }
 }
 

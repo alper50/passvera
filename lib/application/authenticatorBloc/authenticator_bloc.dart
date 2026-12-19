@@ -17,7 +17,7 @@ class AuthenticatorBloc extends Bloc<AuthenticatorEvent, AuthenticatorState> {
       await event.map(
         loadAll: (_) async {
           emit(state.copyWith(isLoading: true, loadFailureOrSuccess: none()));
-          final result = await _repository.getAll();
+          final result = await _repository.loadAll();
           result.fold(
             (failure) => emit(
               state.copyWith(
@@ -26,11 +26,19 @@ class AuthenticatorBloc extends Bloc<AuthenticatorEvent, AuthenticatorState> {
                 loadFailureOrSuccess: optionOf(Left(failure)),
               ),
             ),
-            (entries) => emit(
+            (loaded) => emit(
               state.copyWith(
                 isLoading: false,
-                entries: entries,
-                loadFailureOrSuccess: optionOf(Right(entries)),
+                entries: loaded.entries,
+                loadFailureOrSuccess: loaded.hasCorrupted
+                    ? optionOf(
+                        Left(
+                          AuthenticatorFailure.corruptedEntries(
+                            count: loaded.corruptedCount,
+                          ),
+                        ),
+                      )
+                    : optionOf(Right(loaded.entries)),
               ),
             ),
           );

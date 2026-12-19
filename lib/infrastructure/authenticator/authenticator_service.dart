@@ -2,11 +2,12 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:passvera/domain/authenticator_entry.dart';
+import 'package:passvera/domain/authenticator_load_result.dart';
 import 'package:passvera/domain/errors/authenticator_failures.dart';
 import 'package:passvera/domain/otp_auth_parser.dart';
 import 'package:passvera/infrastructure/keys/keys_service.dart';
 
-@LazySingleton()
+@lazySingleton
 class AuthenticatorService {
   AuthenticatorService(this._keysService);
 
@@ -14,17 +15,18 @@ class AuthenticatorService {
 
   FlutterSecureStorage get _storage => _keysService.storage;
 
-  Future<Either<AuthenticatorFailure, List<AuthenticatorEntry>>>
-      getAll() async {
+  Future<Either<AuthenticatorFailure, AuthenticatorLoadResult>>
+      loadAll() async {
     try {
       final result = await _storage.readAll();
       final entries = <AuthenticatorEntry>[];
+      var corruptedCount = 0;
       result.forEach((key, value) {
         if (!key.startsWith(OtpAuthParser.storagePrefix)) return;
         try {
           entries.add(AuthenticatorEntry.fromStorage(id: key, raw: value));
         } catch (_) {
-          // Skip corrupt entries.
+          corruptedCount++;
         }
       });
       entries.sort((a, b) {
@@ -33,10 +35,21 @@ class AuthenticatorService {
         if (issuerCmp != 0) return issuerCmp;
         return a.account.toLowerCase().compareTo(b.account.toLowerCase());
       });
-      return Right(entries);
+      return Right(
+        AuthenticatorLoadResult(
+          entries: entries,
+          corruptedCount: corruptedCount,
+        ),
+      );
     } catch (e) {
       return Left(AuthenticatorFailure.unexpected(e));
     }
+  }
+
+  Future<Either<AuthenticatorFailure, List<AuthenticatorEntry>>>
+      getAll() async {
+    final result = await loadAll();
+    return result.map((loaded) => loaded.entries);
   }
 
   Future<Either<AuthenticatorFailure, Unit>> addFromOtpAuthUri(

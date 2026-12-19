@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -24,6 +25,7 @@ const _account = 'me@example.com';
 
 class FakeRemote implements BackupRemote {
   final files = <RemoteBackup, List<int>>{};
+  DateTime? lastUploadCreatedAt;
   BackupFailure? failUploads;
   BackupFailure? failDeletes;
   Future<void> Function()? duringUpload;
@@ -40,6 +42,7 @@ class FakeRemote implements BackupRemote {
     required String account,
   }) async {
     expect(account, _account);
+    lastUploadCreatedAt = createdAt;
     await duringUpload?.call();
     if (failUploads != null) return Left(failUploads!);
     final backup = RemoteBackup(
@@ -151,6 +154,46 @@ void main() {
     await service.enable(key: key, accountEmail: _account);
 
     expect((await decodeLatest()).tagOrder, ['Work', 'Mail']);
+  });
+
+  test('refuses to back up when a stored authenticator entry is corrupted',
+      () async {
+    seed({'totp:broken%7Centry': 'not-json'});
+
+    final result = await service.enable(key: key, accountEmail: _account);
+
+    expect(result.isLeft(), isTrue);
+    expect(remote.files, isEmpty);
+  });
+
+  test('uses one timestamp across header, payload, upload and status',
+      () async {
+    expect(
+      await service.enable(key: key, accountEmail: _account),
+      const Right<BackupFailure, Unit>(unit),
+    );
+
+    final latest =
+        (await remote.list(account: _account)).getOrElse(() => []).first;
+    final bytes = Uint8List.fromList(remote.files[latest]!);
+    final headerMs = ByteData.sublistView(
+      bytes,
+      BackupCodec.headerLength - 8,
+      BackupCodec.headerLength,
+    ).getUint64(0, Endian.big);
+    final payload = (await codec.decode(bytes, key))
+        .getOrElse(() => throw StateError('undecodable'));
+    final status = (await service.status()).getOrElse(() => throw 'x');
+
+    expect(headerMs, payload.createdAt.millisecondsSinceEpoch);
+    expect(
+      remote.lastUploadCreatedAt!.millisecondsSinceEpoch,
+      payload.createdAt.millisecondsSinceEpoch,
+    );
+    expect(
+      status.lastSuccessAt!.millisecondsSinceEpoch,
+      payload.createdAt.millisecondsSinceEpoch,
+    );
   });
 
   test('changing account keeps the key and marks a pending upload', () async {

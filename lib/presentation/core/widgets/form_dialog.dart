@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:passvera/domain/password_generator.dart';
 import 'package:passvera/domain/tag_palette.dart';
 import 'package:passvera/presentation/core/theme/brand_surface.dart';
 import 'package:passvera/presentation/core/theme/colors.dart';
@@ -6,27 +7,29 @@ import 'package:passvera/presentation/core/theme/text_styles.dart';
 import 'package:passvera/presentation/core/widgets/my_tag_chip.dart';
 import 'package:password_strength_checker/password_strength_checker.dart';
 
-void showFormDialog({
+Future<void> showFormDialog({
   required BuildContext context,
   required void Function({
+    required String appKey,
+    required String appValue,
     required String tag,
     required int colorValue,
   }) onPressed,
-  String? title = 'Lets Add New One',
-  TextEditingController? controllerAppKey,
-  TextEditingController? controllerAppValue,
+  String title = 'Lets Add New One',
+  String initialKey = '',
+  String initialValue = '',
   String initialTag = TagPalette.defaultTag,
   int initialColorValue = TagPalette.defaultColorValue,
 }) {
-  showDialog(
+  return showDialog<void>(
     context: context,
     barrierColor: MyColors.ink.withValues(alpha: 0.35),
     // Painted in the entry's tag color: a brand surface in both themes.
     builder: (BuildContext context) => BrandSurface(
       child: _SecretFormDialog(
-        title: title!,
-        controllerAppKey: controllerAppKey!,
-        controllerAppValue: controllerAppValue!,
+        title: title,
+        initialKey: initialKey,
+        initialValue: initialValue,
         initialTag: initialTag,
         initialColorValue: initialColorValue,
         onPressed: onPressed,
@@ -40,30 +43,41 @@ void showFormDialog({
 class _SecretFormDialog extends StatefulWidget {
   const _SecretFormDialog({
     required this.title,
-    required this.controllerAppKey,
-    required this.controllerAppValue,
+    required this.initialKey,
+    required this.initialValue,
     required this.initialTag,
     required this.initialColorValue,
     required this.onPressed,
   });
 
   final String title;
-  final TextEditingController controllerAppKey;
-  final TextEditingController controllerAppValue;
+  final String initialKey;
+  final String initialValue;
   final String initialTag;
   final int initialColorValue;
-  final void Function({required String tag, required int colorValue}) onPressed;
+  final void Function({
+    required String appKey,
+    required String appValue,
+    required String tag,
+    required int colorValue,
+  }) onPressed;
 
   @override
   State<_SecretFormDialog> createState() => _SecretFormDialogState();
 }
 
 class _SecretFormDialogState extends State<_SecretFormDialog> {
+  late final TextEditingController _keyController =
+      TextEditingController(text: widget.initialKey);
+  late final TextEditingController _valueController =
+      TextEditingController(text: widget.initialValue);
   late final TextEditingController _tagController =
       TextEditingController(text: widget.initialTag);
   late final ValueNotifier<PasswordStrength?> _strength =
-      ValueNotifier(_strengthOf(widget.controllerAppValue.text));
+      ValueNotifier(_strengthOf(widget.initialValue));
   late int _selectedColor = widget.initialColorValue;
+  PasswordGeneratorOptions _generatorOptions = const PasswordGeneratorOptions();
+  bool _showGeneratorOptions = false;
 
   static const double _strengthBarHeight = 22;
 
@@ -72,20 +86,25 @@ class _SecretFormDialogState extends State<_SecretFormDialog> {
 
   @override
   void dispose() {
+    _keyController.dispose();
+    _valueController.dispose();
     _tagController.dispose();
     _strength.dispose();
     super.dispose();
   }
 
   void _generatePassword() {
-    const config = PasswordGeneratorConfiguration(
-      length: 32,
-      minUppercase: 8,
+    final password = VaultPasswordGenerator.generate(
+      options: _generatorOptions,
     );
-    final password =
-        PasswordGenerator.fromConfig(configuration: config).generate();
-    widget.controllerAppValue.value = TextEditingValue(text: password);
+    _valueController.value = TextEditingValue(text: password);
     _strength.value = _strengthOf(password);
+  }
+
+  void _updateGeneratorOptions(PasswordGeneratorOptions next) {
+    if (!next.hasAnyGroup) return;
+    setState(() => _generatorOptions = next);
+    _generatePassword();
   }
 
   @override
@@ -128,7 +147,7 @@ class _SecretFormDialogState extends State<_SecretFormDialog> {
                     const _SectionLabel('App'),
                     MyTextField(
                       text: 'e.g. Gmail',
-                      controller: widget.controllerAppKey,
+                      controller: _keyController,
                       onChanged: (_) {},
                     ),
                     const SizedBox(height: 10),
@@ -136,7 +155,7 @@ class _SecretFormDialogState extends State<_SecretFormDialog> {
                     MyTextField(
                       text: 'Type or generate one',
                       isSecret: true,
-                      controller: widget.controllerAppValue,
+                      controller: _valueController,
                       onChanged: (value) =>
                           _strength.value = _strengthOf(value),
                     ),
@@ -149,7 +168,7 @@ class _SecretFormDialogState extends State<_SecretFormDialog> {
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(
-                              top: (_GeneratePasswordButton.size -
+                              top: (_GeneratorIconButton.size -
                                       _strengthBarHeight) /
                                   2,
                             ),
@@ -164,8 +183,36 @@ class _SecretFormDialogState extends State<_SecretFormDialog> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        _GeneratePasswordButton(onPressed: _generatePassword),
+                        _GeneratorIconButton(
+                          tooltip: 'Generator options',
+                          icon: Icons.tune_rounded,
+                          selected: _showGeneratorOptions,
+                          onPressed: () => setState(
+                            () =>
+                                _showGeneratorOptions = !_showGeneratorOptions,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _GeneratorIconButton(
+                          tooltip: 'Generate password',
+                          icon: Icons.auto_awesome,
+                          onPressed: _generatePassword,
+                        ),
                       ],
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: _showGeneratorOptions
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: _GeneratorOptionsPanel(
+                                options: _generatorOptions,
+                                onChanged: _updateGeneratorOptions,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                     const SizedBox(height: 18),
                     const _SectionLabel('Tag'),
@@ -232,6 +279,8 @@ class _SecretFormDialogState extends State<_SecretFormDialog> {
                       child: MyFormButton(
                         title: 'Save',
                         onPressed: () => widget.onPressed(
+                          appKey: _keyController.text,
+                          appValue: _valueController.text,
                           tag: _tagController.text,
                           colorValue: _selectedColor,
                         ),
@@ -316,18 +365,26 @@ class _ColorDot extends StatelessWidget {
   }
 }
 
-class _GeneratePasswordButton extends StatelessWidget {
-  const _GeneratePasswordButton({required this.onPressed});
+class _GeneratorIconButton extends StatelessWidget {
+  const _GeneratorIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.selected = false,
+  });
 
   static const double size = 36;
 
+  final String tooltip;
+  final IconData icon;
   final VoidCallback onPressed;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
     // Icon only: the tooltip names it (long press, screen readers).
     return Tooltip(
-      message: 'Generate password',
+      message: tooltip,
       child: Material(
         color: MyColors.transparent,
         child: InkWell(
@@ -338,14 +395,93 @@ class _GeneratePasswordButton extends StatelessWidget {
             height: size,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: MyColors.surfaceWhite.withValues(alpha: 0.55),
+              color: selected
+                  ? MyColors.ink
+                  : MyColors.surfaceWhite.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: MyColors.ink, width: 2),
             ),
-            child:
-                const Icon(Icons.auto_awesome, size: 20, color: MyColors.ink),
+            child: Icon(
+              icon,
+              size: 20,
+              color: selected ? MyColors.surfaceWhite : MyColors.ink,
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _GeneratorOptionsPanel extends StatelessWidget {
+  const _GeneratorOptionsPanel({
+    required this.options,
+    required this.onChanged,
+  });
+
+  final PasswordGeneratorOptions options;
+  final ValueChanged<PasswordGeneratorOptions> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: MyColors.surfaceWhite.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MyColors.ink, width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Length', style: MyTextStyles.bodySmallBold),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final preset in PasswordGeneratorOptions.presets)
+                MyTagChip(
+                  label: '$preset',
+                  selected: options.length == preset,
+                  onTap: () => onChanged(options.copyWith(length: preset)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text('Characters', style: MyTextStyles.bodySmallBold),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              MyTagChip(
+                label: 'A-Z',
+                selected: options.uppercase,
+                onTap: () =>
+                    onChanged(options.copyWith(uppercase: !options.uppercase)),
+              ),
+              MyTagChip(
+                label: 'a-z',
+                selected: options.lowercase,
+                onTap: () =>
+                    onChanged(options.copyWith(lowercase: !options.lowercase)),
+              ),
+              MyTagChip(
+                label: '0-9',
+                selected: options.digits,
+                onTap: () =>
+                    onChanged(options.copyWith(digits: !options.digits)),
+              ),
+              MyTagChip(
+                label: '!@#',
+                selected: options.symbols,
+                onTap: () =>
+                    onChanged(options.copyWith(symbols: !options.symbols)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

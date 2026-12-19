@@ -46,6 +46,7 @@ class BackupSettingsBloc
           setupCancelled: (_) async => emit(_withoutSetup(state)),
           revealRequested: (e) => _reveal(e.pin, emit),
           revealHidden: (_) async => emit(state.copyWith(revealedKey: null)),
+          lockoutRefreshed: (_) => _refreshLockout(emit),
           testRequested: (e) => _test(e.words, emit),
           disableRequested: (e) => _disable(e.deleteRemote, emit),
           reconnectRequested: (_) => _reconnect(emit),
@@ -68,11 +69,21 @@ class BackupSettingsBloc
   Future<void> _refresh(Emitter<BackupSettingsState> emit) async {
     // Unknown PIN state counts as set (fail closed).
     final pinSet = (await _lock.isPinSet()).getOrElse(() => true);
-    emit(state.copyWith(isPinSet: pinSet));
+    final lockout =
+        (await _lock.getLockoutRemainingSeconds()).getOrElse(() => 0);
+    emit(state.copyWith(isPinSet: pinSet, lockoutRemainingSeconds: lockout));
     final status = await _backup.status();
     status.fold(
       (f) => emit(state.copyWith(failure: some(f))),
       (s) => emit(state.copyWith(status: s)),
+    );
+  }
+
+  Future<void> _refreshLockout(Emitter<BackupSettingsState> emit) async {
+    final lockout = await _lock.getLockoutRemainingSeconds();
+    lockout.fold(
+      (_) {},
+      (seconds) => emit(state.copyWith(lockoutRemainingSeconds: seconds)),
     );
   }
 
@@ -145,14 +156,29 @@ class BackupSettingsBloc
     if (pinSet) {
       final verified = await _lock.verifyPin(pin: pin ?? '');
       if (verified.isLeft()) {
-        emit(state.copyWith(lockFailure: verified.fold(some, (_) => none())));
+        final failure = verified.fold((f) => f, (_) => throw StateError(''));
+        final remaining = failure.maybeWhen(
+          unexpected: (_) => state.lockoutRemainingSeconds,
+          lockedOut: (seconds) => seconds,
+          orElse: () => 0,
+        );
+        emit(
+          state.copyWith(
+            lockFailure: some(failure),
+            lockoutRemainingSeconds: remaining,
+          ),
+        );
         return;
       }
     }
     final key = await _backup.readRecoveryKey();
     key.fold(
-      (f) => emit(state.copyWith(failure: some(f))),
-      (k) => emit(state.copyWith(revealedKey: k)),
+      (f) => emit(
+        state.copyWith(lockoutRemainingSeconds: 0, failure: some(f)),
+      ),
+      (k) => emit(
+        state.copyWith(lockoutRemainingSeconds: 0, revealedKey: k),
+      ),
     );
   }
 

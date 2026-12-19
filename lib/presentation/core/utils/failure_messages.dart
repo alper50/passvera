@@ -10,9 +10,7 @@ extension StorageFailureMessage on StorageFailure {
   String get message => when(
         unexpected: (e) => e.toString(),
         keyAlreadyUsed: () => 'This key already used',
-        insufficientPermission: () => 'Permission Denied',
         emptyKey: () => 'Parameters cannot be empty',
-        modelNotValid: () => 'Model is not valid',
       );
 }
 
@@ -35,9 +33,11 @@ extension AuthenticatorFailureMessage on AuthenticatorFailure {
         unsupportedType: () => 'Only TOTP QR codes are supported',
         keyAlreadyUsed: () => 'This account is already added',
         emptySecret: () => 'QR has no secret',
-        permissionDenied: () => 'Camera permission denied',
         mismatchedBatch: () =>
             'This QR belongs to a different Google Authenticator export',
+        corruptedEntries: (count) => count == 1
+            ? '1 authenticator entry could not be read'
+            : '$count authenticator entries could not be read',
       );
 }
 

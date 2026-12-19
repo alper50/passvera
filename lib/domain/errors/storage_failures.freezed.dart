@@ -52,9 +52,7 @@ extension StorageFailurePatterns on StorageFailure {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_Unexpected value)? unexpected,
     TResult Function(_KeyAlreadyUsed value)? keyAlreadyUsed,
-    TResult Function(_InsufficientPermission value)? insufficientPermission,
     TResult Function(_EmptyKey value)? emptyKey,
-    TResult Function(_ModelNotValid value)? modelNotValid,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -63,12 +61,8 @@ extension StorageFailurePatterns on StorageFailure {
         return unexpected(_that);
       case _KeyAlreadyUsed() when keyAlreadyUsed != null:
         return keyAlreadyUsed(_that);
-      case _InsufficientPermission() when insufficientPermission != null:
-        return insufficientPermission(_that);
       case _EmptyKey() when emptyKey != null:
         return emptyKey(_that);
-      case _ModelNotValid() when modelNotValid != null:
-        return modelNotValid(_that);
       case _:
         return orElse();
     }
@@ -91,10 +85,7 @@ extension StorageFailurePatterns on StorageFailure {
   TResult map<TResult extends Object?>({
     required TResult Function(_Unexpected value) unexpected,
     required TResult Function(_KeyAlreadyUsed value) keyAlreadyUsed,
-    required TResult Function(_InsufficientPermission value)
-        insufficientPermission,
     required TResult Function(_EmptyKey value) emptyKey,
-    required TResult Function(_ModelNotValid value) modelNotValid,
   }) {
     final _that = this;
     switch (_that) {
@@ -102,12 +93,8 @@ extension StorageFailurePatterns on StorageFailure {
         return unexpected(_that);
       case _KeyAlreadyUsed():
         return keyAlreadyUsed(_that);
-      case _InsufficientPermission():
-        return insufficientPermission(_that);
       case _EmptyKey():
         return emptyKey(_that);
-      case _ModelNotValid():
-        return modelNotValid(_that);
     }
   }
 
@@ -127,9 +114,7 @@ extension StorageFailurePatterns on StorageFailure {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_Unexpected value)? unexpected,
     TResult? Function(_KeyAlreadyUsed value)? keyAlreadyUsed,
-    TResult? Function(_InsufficientPermission value)? insufficientPermission,
     TResult? Function(_EmptyKey value)? emptyKey,
-    TResult? Function(_ModelNotValid value)? modelNotValid,
   }) {
     final _that = this;
     switch (_that) {
@@ -137,12 +122,8 @@ extension StorageFailurePatterns on StorageFailure {
         return unexpected(_that);
       case _KeyAlreadyUsed() when keyAlreadyUsed != null:
         return keyAlreadyUsed(_that);
-      case _InsufficientPermission() when insufficientPermission != null:
-        return insufficientPermission(_that);
       case _EmptyKey() when emptyKey != null:
         return emptyKey(_that);
-      case _ModelNotValid() when modelNotValid != null:
-        return modelNotValid(_that);
       case _:
         return null;
     }
@@ -164,9 +145,7 @@ extension StorageFailurePatterns on StorageFailure {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(dynamic e)? unexpected,
     TResult Function()? keyAlreadyUsed,
-    TResult Function()? insufficientPermission,
     TResult Function()? emptyKey,
-    TResult Function()? modelNotValid,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -175,12 +154,8 @@ extension StorageFailurePatterns on StorageFailure {
         return unexpected(_that.e);
       case _KeyAlreadyUsed() when keyAlreadyUsed != null:
         return keyAlreadyUsed();
-      case _InsufficientPermission() when insufficientPermission != null:
-        return insufficientPermission();
       case _EmptyKey() when emptyKey != null:
         return emptyKey();
-      case _ModelNotValid() when modelNotValid != null:
-        return modelNotValid();
       case _:
         return orElse();
     }
@@ -203,9 +178,7 @@ extension StorageFailurePatterns on StorageFailure {
   TResult when<TResult extends Object?>({
     required TResult Function(dynamic e) unexpected,
     required TResult Function() keyAlreadyUsed,
-    required TResult Function() insufficientPermission,
     required TResult Function() emptyKey,
-    required TResult Function() modelNotValid,
   }) {
     final _that = this;
     switch (_that) {
@@ -213,12 +186,8 @@ extension StorageFailurePatterns on StorageFailure {
         return unexpected(_that.e);
       case _KeyAlreadyUsed():
         return keyAlreadyUsed();
-      case _InsufficientPermission():
-        return insufficientPermission();
       case _EmptyKey():
         return emptyKey();
-      case _ModelNotValid():
-        return modelNotValid();
     }
   }
 
@@ -238,9 +207,7 @@ extension StorageFailurePatterns on StorageFailure {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(dynamic e)? unexpected,
     TResult? Function()? keyAlreadyUsed,
-    TResult? Function()? insufficientPermission,
     TResult? Function()? emptyKey,
-    TResult? Function()? modelNotValid,
   }) {
     final _that = this;
     switch (_that) {
@@ -248,12 +215,8 @@ extension StorageFailurePatterns on StorageFailure {
         return unexpected(_that.e);
       case _KeyAlreadyUsed() when keyAlreadyUsed != null:
         return keyAlreadyUsed();
-      case _InsufficientPermission() when insufficientPermission != null:
-        return insufficientPermission();
       case _EmptyKey() when emptyKey != null:
         return emptyKey();
-      case _ModelNotValid() when modelNotValid != null:
-        return modelNotValid();
       case _:
         return null;
     }
@@ -346,26 +309,6 @@ class _KeyAlreadyUsed implements StorageFailure {
 
 /// @nodoc
 
-class _InsufficientPermission implements StorageFailure {
-  const _InsufficientPermission();
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _InsufficientPermission);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'StorageFailure.insufficientPermission()';
-  }
-}
-
-/// @nodoc
-
 class _EmptyKey implements StorageFailure {
   const _EmptyKey();
 
@@ -381,26 +324,6 @@ class _EmptyKey implements StorageFailure {
   @override
   String toString() {
     return 'StorageFailure.emptyKey()';
-  }
-}
-
-/// @nodoc
-
-class _ModelNotValid implements StorageFailure {
-  const _ModelNotValid();
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _ModelNotValid);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'StorageFailure.modelNotValid()';
   }
 }
 

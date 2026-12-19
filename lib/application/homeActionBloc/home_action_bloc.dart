@@ -18,11 +18,12 @@ class HomeActionBloc extends Bloc<HomeActionEvent, HomeActionState> {
     on<HomeActionEvent>((event, emit) async {
       await event.map(
         encryptValue: (e) async {
-          emit(state.copyWith(verifyFailureOrSucces: none()));
-          if (e.appKey.trim().isEmpty || e.appValue.isEmpty) {
+          emit(state.copyWith(verifyFailureOrSuccess: none()));
+          final key = e.appKey.trim();
+          if (key.isEmpty || e.appValue.isEmpty) {
             emit(
               state.copyWith(
-                verifyFailureOrSucces: optionOf(
+                verifyFailureOrSuccess: optionOf(
                   const Left(StorageFailure.emptyKey()),
                 ),
               ),
@@ -31,13 +32,13 @@ class HomeActionBloc extends Bloc<HomeActionEvent, HomeActionState> {
           }
 
           final model = ApplicationModel(
-            key: e.appKey,
+            key: key,
             value: e.appValue,
             tag: e.tag.trim().isEmpty ? TagPalette.defaultTag : e.tag.trim(),
             colorValue: e.colorValue,
           );
           final result = await _keysRepository.encryptValue(appModel: model);
-          emit(state.copyWith(verifyFailureOrSucces: optionOf(result)));
+          emit(state.copyWith(verifyFailureOrSuccess: optionOf(result)));
         },
       );
     });

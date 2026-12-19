@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:passvera/application/onboardBloc/onboard_bloc.dart';
 import 'package:passvera/injection.dart';
 import 'package:passvera/presentation/core/route/route.dart';
@@ -9,15 +10,28 @@ import 'package:passvera/presentation/core/widgets/my_small_button.dart';
 import 'package:passvera/presentation/onboard/onboard_view_body.dart';
 
 @RoutePage()
-class OnboardView extends StatefulWidget {
+class OnboardView extends StatelessWidget {
   const OnboardView({super.key});
 
   @override
-  OnboardViewState createState() => OnboardViewState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<OnboardBloc>(),
+      child: const _OnboardViewContent(),
+    );
+  }
 }
 
-class OnboardViewState extends State<OnboardView> {
+class _OnboardViewContent extends StatefulWidget {
+  const _OnboardViewContent();
+
+  @override
+  State<_OnboardViewContent> createState() => _OnboardViewContentState();
+}
+
+class _OnboardViewContentState extends State<_OnboardViewContent> {
   final PageController _pageController = PageController(initialPage: 0);
+  bool _finishing = false;
   static const _pages = [
     (
       icon: Icons.lock_outline_rounded,
@@ -50,7 +64,19 @@ class OnboardViewState extends State<OnboardView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<OnboardBloc, OnboardState>(
+      listener: (context, state) {
+        state.maybeMap(
+          onboardShowed: (_) {
+            AutoRouter.of(context).pushAndPopUntil(
+              const HomeRoute(),
+              predicate: (_) => false,
+            );
+          },
+          orElse: () {},
+        );
+      },
+      child: Scaffold(
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -97,6 +123,7 @@ class OnboardViewState extends State<OnboardView> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -105,11 +132,9 @@ class OnboardViewState extends State<OnboardView> {
       icon: Icon(_isLastPage ? Icons.start_outlined : Icons.skip_next_outlined),
       onTap: () {
         if (_isLastPage) {
-          getIt<OnboardBloc>().add(const OnboardEvent.setOnboard());
-          AutoRouter.of(context).pushAndPopUntil(const HomeRoute(),
-              predicate: (_) {
-            return false;
-          });
+          if (_finishing) return;
+          _finishing = true;
+          context.read<OnboardBloc>().add(const OnboardEvent.setOnboard());
         } else {
           _pageController.nextPage(
             duration: const Duration(milliseconds: 300),

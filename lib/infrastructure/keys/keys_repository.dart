@@ -7,7 +7,7 @@ import 'package:passvera/infrastructure/backup/vault_change_notifier.dart';
 import 'package:passvera/infrastructure/keys/keys_service.dart';
 
 @LazySingleton(as: IKeysRepository)
-class KeysRepository extends IKeysRepository {
+class KeysRepository implements IKeysRepository {
   final KeysService _service;
   final VaultChangeNotifier _changes;
 

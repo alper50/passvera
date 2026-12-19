@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:passvera/application/authenticatorBloc/authenticator_bloc.dart';
@@ -8,8 +10,44 @@ import 'package:passvera/presentation/core/widgets/my_empty_widget.dart';
 import 'package:passvera/presentation/core/widgets/my_snackbar.dart';
 import 'package:passvera/presentation/home/authenticator/authenticator_tile.dart';
 
-class AuthenticatorBody extends StatelessWidget {
+class AuthenticatorBody extends StatefulWidget {
   const AuthenticatorBody({super.key});
+
+  @override
+  State<AuthenticatorBody> createState() => _AuthenticatorBodyState();
+}
+
+class _AuthenticatorBodyState extends State<AuthenticatorBody> {
+  final ValueNotifier<DateTime> _clock = ValueNotifier(DateTime.now().toUtc());
+  Timer? _alignTimer;
+  Timer? _periodicTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startClock();
+  }
+
+  void _startClock() {
+    final now = DateTime.now().toUtc();
+    final delayMs = 1000 - now.millisecond;
+    _alignTimer = Timer(Duration(milliseconds: delayMs), () {
+      if (!mounted) return;
+      _clock.value = DateTime.now().toUtc();
+      _periodicTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        _clock.value = DateTime.now().toUtc();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _alignTimer?.cancel();
+    _periodicTimer?.cancel();
+    _clock.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +115,7 @@ class AuthenticatorBody extends StatelessWidget {
                       final entry = state.entries[index];
                       return AuthenticatorTile(
                         entry: entry,
+                        clock: _clock,
                         onDelete: () {
                           context.read<AuthenticatorBloc>().add(
                                 AuthenticatorEvent.delete(id: entry.id),

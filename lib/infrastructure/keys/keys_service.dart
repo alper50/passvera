@@ -10,7 +10,7 @@ import 'package:passvera/infrastructure/keys/storage_keys.dart';
 /// Password entries and app metadata in secure storage (schema 2 layout, see
 /// [StorageKeys]). [ApplicationModel.key] is the bare entry name; the storage
 /// key adds the `pw:` namespace.
-@LazySingleton()
+@lazySingleton
 class KeysService {
   /// flutter_secure_storage 10 moves data written by v9 (Jetpack
   /// EncryptedSharedPreferences) to its own ciphers on first access, key by

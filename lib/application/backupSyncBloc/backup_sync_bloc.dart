@@ -47,7 +47,25 @@ class BackupSyncBloc extends Bloc<BackupSyncEvent, BackupSyncState> {
           _retryAttempt = 0;
           add(const BackupSyncEvent.uploadDue());
         },
-        statusRefreshRequested: (_) => _refresh(emit),
+        statusRefreshRequested: (_) async {
+          await _refresh(emit);
+          final status = state.status;
+          if (status == null || !status.isEnabled) {
+            _timer?.cancel();
+            _retryAttempt = 0;
+            _rerunAfterUpload = false;
+            emit(state.copyWith(lastFailure: none()));
+            return;
+          }
+          if (!status.hasPendingChanges) {
+            emit(state.copyWith(lastFailure: none()));
+            return;
+          }
+          if (!state.isUploading && !(_timer?.isActive ?? false)) {
+            if (_retryAttempt == 0) _retryAttempt = 1;
+            _schedule(_backoff());
+          }
+        },
         uploadDue: (_) => _upload(emit),
       );
     });

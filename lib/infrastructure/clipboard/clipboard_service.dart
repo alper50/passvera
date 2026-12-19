@@ -12,7 +12,7 @@ import 'package:passvera/domain/errors/clipboard_failures.dart';
 /// (iOS pasteboard `expirationDate`, Android `EXTRA_IS_SENSITIVE` + native
 /// clear timer) even while the app is suspended. Other platforms fall back to
 /// a best-effort Dart timer.
-@LazySingleton()
+@lazySingleton
 class ClipboardService {
   static const MethodChannel _channel =
       MethodChannel('com.passvera.app/clipboard');

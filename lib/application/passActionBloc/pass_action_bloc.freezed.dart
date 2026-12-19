@@ -426,8 +426,8 @@ class __$UpdatePassCopyWithImpl<$Res> implements _$UpdatePassCopyWith<$Res> {
 
 /// @nodoc
 mixin _$PassActionState {
-  Option<Either<StorageFailure, Unit>> get deleteFailureOrSucces;
-  Option<Either<StorageFailure, Unit>> get updateFailureOrSucces;
+  Option<Either<StorageFailure, Unit>> get deleteFailureOrSuccess;
+  Option<Either<StorageFailure, Unit>> get updateFailureOrSuccess;
 
   /// Create a copy of PassActionState
   /// with the given fields replaced by the non-null parameter values.
@@ -442,19 +442,19 @@ mixin _$PassActionState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PassActionState &&
-            (identical(other.deleteFailureOrSucces, deleteFailureOrSucces) ||
-                other.deleteFailureOrSucces == deleteFailureOrSucces) &&
-            (identical(other.updateFailureOrSucces, updateFailureOrSucces) ||
-                other.updateFailureOrSucces == updateFailureOrSucces));
+            (identical(other.deleteFailureOrSuccess, deleteFailureOrSuccess) ||
+                other.deleteFailureOrSuccess == deleteFailureOrSuccess) &&
+            (identical(other.updateFailureOrSuccess, updateFailureOrSuccess) ||
+                other.updateFailureOrSuccess == updateFailureOrSuccess));
   }
 
   @override
   int get hashCode =>
-      Object.hash(runtimeType, deleteFailureOrSucces, updateFailureOrSucces);
+      Object.hash(runtimeType, deleteFailureOrSuccess, updateFailureOrSuccess);
 
   @override
   String toString() {
-    return 'PassActionState(deleteFailureOrSucces: $deleteFailureOrSucces, updateFailureOrSucces: $updateFailureOrSucces)';
+    return 'PassActionState(deleteFailureOrSuccess: $deleteFailureOrSuccess, updateFailureOrSuccess: $updateFailureOrSuccess)';
   }
 }
 
@@ -465,8 +465,8 @@ abstract mixin class $PassActionStateCopyWith<$Res> {
       _$PassActionStateCopyWithImpl;
   @useResult
   $Res call(
-      {Option<Either<StorageFailure, Unit>> deleteFailureOrSucces,
-      Option<Either<StorageFailure, Unit>> updateFailureOrSucces});
+      {Option<Either<StorageFailure, Unit>> deleteFailureOrSuccess,
+      Option<Either<StorageFailure, Unit>> updateFailureOrSuccess});
 }
 
 /// @nodoc
@@ -482,17 +482,17 @@ class _$PassActionStateCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? deleteFailureOrSucces = null,
-    Object? updateFailureOrSucces = null,
+    Object? deleteFailureOrSuccess = null,
+    Object? updateFailureOrSuccess = null,
   }) {
     return _then(_self.copyWith(
-      deleteFailureOrSucces: null == deleteFailureOrSucces
-          ? _self.deleteFailureOrSucces
-          : deleteFailureOrSucces // ignore: cast_nullable_to_non_nullable
+      deleteFailureOrSuccess: null == deleteFailureOrSuccess
+          ? _self.deleteFailureOrSuccess
+          : deleteFailureOrSuccess // ignore: cast_nullable_to_non_nullable
               as Option<Either<StorageFailure, Unit>>,
-      updateFailureOrSucces: null == updateFailureOrSucces
-          ? _self.updateFailureOrSucces
-          : updateFailureOrSucces // ignore: cast_nullable_to_non_nullable
+      updateFailureOrSuccess: null == updateFailureOrSuccess
+          ? _self.updateFailureOrSuccess
+          : updateFailureOrSuccess // ignore: cast_nullable_to_non_nullable
               as Option<Either<StorageFailure, Unit>>,
     ));
   }
@@ -591,8 +591,9 @@ extension PassActionStatePatterns on PassActionState {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(Option<Either<StorageFailure, Unit>> deleteFailureOrSucces,
-            Option<Either<StorageFailure, Unit>> updateFailureOrSucces)?
+    TResult Function(
+            Option<Either<StorageFailure, Unit>> deleteFailureOrSuccess,
+            Option<Either<StorageFailure, Unit>> updateFailureOrSuccess)?
         $default, {
     required TResult orElse(),
   }) {
@@ -600,7 +601,7 @@ extension PassActionStatePatterns on PassActionState {
     switch (_that) {
       case _PassActionState() when $default != null:
         return $default(
-            _that.deleteFailureOrSucces, _that.updateFailureOrSucces);
+            _that.deleteFailureOrSuccess, _that.updateFailureOrSuccess);
       case _:
         return orElse();
     }
@@ -621,15 +622,16 @@ extension PassActionStatePatterns on PassActionState {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(Option<Either<StorageFailure, Unit>> deleteFailureOrSucces,
-            Option<Either<StorageFailure, Unit>> updateFailureOrSucces)
+    TResult Function(
+            Option<Either<StorageFailure, Unit>> deleteFailureOrSuccess,
+            Option<Either<StorageFailure, Unit>> updateFailureOrSuccess)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _PassActionState():
         return $default(
-            _that.deleteFailureOrSucces, _that.updateFailureOrSucces);
+            _that.deleteFailureOrSuccess, _that.updateFailureOrSuccess);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -650,15 +652,15 @@ extension PassActionStatePatterns on PassActionState {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
     TResult? Function(
-            Option<Either<StorageFailure, Unit>> deleteFailureOrSucces,
-            Option<Either<StorageFailure, Unit>> updateFailureOrSucces)?
+            Option<Either<StorageFailure, Unit>> deleteFailureOrSuccess,
+            Option<Either<StorageFailure, Unit>> updateFailureOrSuccess)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _PassActionState() when $default != null:
         return $default(
-            _that.deleteFailureOrSucces, _that.updateFailureOrSucces);
+            _that.deleteFailureOrSuccess, _that.updateFailureOrSuccess);
       case _:
         return null;
     }
@@ -669,13 +671,13 @@ extension PassActionStatePatterns on PassActionState {
 
 class _PassActionState implements PassActionState {
   const _PassActionState(
-      {required this.deleteFailureOrSucces,
-      required this.updateFailureOrSucces});
+      {required this.deleteFailureOrSuccess,
+      required this.updateFailureOrSuccess});
 
   @override
-  final Option<Either<StorageFailure, Unit>> deleteFailureOrSucces;
+  final Option<Either<StorageFailure, Unit>> deleteFailureOrSuccess;
   @override
-  final Option<Either<StorageFailure, Unit>> updateFailureOrSucces;
+  final Option<Either<StorageFailure, Unit>> updateFailureOrSuccess;
 
   /// Create a copy of PassActionState
   /// with the given fields replaced by the non-null parameter values.
@@ -690,19 +692,19 @@ class _PassActionState implements PassActionState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _PassActionState &&
-            (identical(other.deleteFailureOrSucces, deleteFailureOrSucces) ||
-                other.deleteFailureOrSucces == deleteFailureOrSucces) &&
-            (identical(other.updateFailureOrSucces, updateFailureOrSucces) ||
-                other.updateFailureOrSucces == updateFailureOrSucces));
+            (identical(other.deleteFailureOrSuccess, deleteFailureOrSuccess) ||
+                other.deleteFailureOrSuccess == deleteFailureOrSuccess) &&
+            (identical(other.updateFailureOrSuccess, updateFailureOrSuccess) ||
+                other.updateFailureOrSuccess == updateFailureOrSuccess));
   }
 
   @override
   int get hashCode =>
-      Object.hash(runtimeType, deleteFailureOrSucces, updateFailureOrSucces);
+      Object.hash(runtimeType, deleteFailureOrSuccess, updateFailureOrSuccess);
 
   @override
   String toString() {
-    return 'PassActionState(deleteFailureOrSucces: $deleteFailureOrSucces, updateFailureOrSucces: $updateFailureOrSucces)';
+    return 'PassActionState(deleteFailureOrSuccess: $deleteFailureOrSuccess, updateFailureOrSuccess: $updateFailureOrSuccess)';
   }
 }
 
@@ -715,8 +717,8 @@ abstract mixin class _$PassActionStateCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {Option<Either<StorageFailure, Unit>> deleteFailureOrSucces,
-      Option<Either<StorageFailure, Unit>> updateFailureOrSucces});
+      {Option<Either<StorageFailure, Unit>> deleteFailureOrSuccess,
+      Option<Either<StorageFailure, Unit>> updateFailureOrSuccess});
 }
 
 /// @nodoc
@@ -732,17 +734,17 @@ class __$PassActionStateCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? deleteFailureOrSucces = null,
-    Object? updateFailureOrSucces = null,
+    Object? deleteFailureOrSuccess = null,
+    Object? updateFailureOrSuccess = null,
   }) {
     return _then(_PassActionState(
-      deleteFailureOrSucces: null == deleteFailureOrSucces
-          ? _self.deleteFailureOrSucces
-          : deleteFailureOrSucces // ignore: cast_nullable_to_non_nullable
+      deleteFailureOrSuccess: null == deleteFailureOrSuccess
+          ? _self.deleteFailureOrSuccess
+          : deleteFailureOrSuccess // ignore: cast_nullable_to_non_nullable
               as Option<Either<StorageFailure, Unit>>,
-      updateFailureOrSucces: null == updateFailureOrSucces
-          ? _self.updateFailureOrSucces
-          : updateFailureOrSucces // ignore: cast_nullable_to_non_nullable
+      updateFailureOrSuccess: null == updateFailureOrSuccess
+          ? _self.updateFailureOrSuccess
+          : updateFailureOrSuccess // ignore: cast_nullable_to_non_nullable
               as Option<Either<StorageFailure, Unit>>,
     ));
   }

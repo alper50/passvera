@@ -13,9 +13,13 @@ class PassDetailBody extends StatefulWidget {
   const PassDetailBody({
     super.key,
     required this.model,
+    required this.onUpdateRequested,
+    required this.onEditDialogStateChanged,
   });
 
   final ApplicationModel model;
+  final ValueChanged<ApplicationModel> onUpdateRequested;
+  final ValueChanged<bool> onEditDialogStateChanged;
 
   @override
   State<PassDetailBody> createState() => _PassDetailBodyState();
@@ -121,31 +125,32 @@ class _PassDetailBodyState extends State<PassDetailBody> {
     );
   }
 
-  void _openEditDialog() {
-    final controllerAppKey = TextEditingController(text: widget.model.key);
-    final controllerAppValue = TextEditingController(text: widget.model.value);
-
-    showFormDialog(
+  Future<void> _openEditDialog() async {
+    widget.onEditDialogStateChanged(true);
+    await showFormDialog(
       title: 'What Changed :)',
-      controllerAppKey: controllerAppKey,
-      controllerAppValue: controllerAppValue,
+      initialKey: widget.model.key,
+      initialValue: widget.model.value,
       initialTag: widget.model.tag,
       initialColorValue: widget.model.colorValue,
       context: context,
-      onPressed: ({required tag, required colorValue}) {
-        context.read<PassActionBloc>().add(
-              PassActionEvent.updatePass(
-                pass: ApplicationModel(
-                  key: controllerAppKey.text,
-                  value: controllerAppValue.text,
-                  tag: tag,
-                  colorValue: colorValue,
-                ),
-                oldKey: widget.model.key,
-              ),
-            );
+      onPressed: ({
+        required appKey,
+        required appValue,
+        required tag,
+        required colorValue,
+      }) {
+        widget.onUpdateRequested(
+          ApplicationModel(
+            key: appKey,
+            value: appValue,
+            tag: tag,
+            colorValue: colorValue,
+          ),
+        );
       },
     );
+    widget.onEditDialogStateChanged(false);
   }
 
   Future<void> _confirmDelete() async {

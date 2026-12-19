@@ -20,7 +20,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         await event.map(
           getAllValues: (_) async {
             final previousTag = state.maybeMap(
-              loadSucces: (s) => s.selectedTag,
+              loadSuccess: (s) => s.selectedTag,
               orElse: () => null,
             );
             emit(const HomeState.valuesLoading());
@@ -33,15 +33,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             result.fold(
                 (failure) => emit(HomeState.loadFailed(
                     storageFailureOrSuccessOption: optionOf(failure))),
-                (succes) {
-              succes.isEmpty
-                  ? emit(const HomeState.loadSuccesEmpty())
-                  : emit(_withTagFilter(succes, previousTag, tagOrder));
+                (success) {
+              success.isEmpty
+                  ? emit(const HomeState.loadSuccessEmpty())
+                  : emit(_withTagFilter(success, previousTag, tagOrder));
             });
           },
           tagSelected: (e) async {
             state.maybeMap(
-              loadSucces: (s) {
+              loadSuccess: (s) {
                 final next = _sameTag(e.tag, s.selectedTag) ? null : e.tag;
                 emit(_withTagFilter(s.allValues, next, s.tags));
               },
@@ -50,7 +50,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           },
           tagsReordered: (e) async {
             final previous = state.maybeMap(
-              loadSucces: (s) => s,
+              loadSuccess: (s) => s,
               orElse: () => null,
             );
             if (previous == null) return;
@@ -80,7 +80,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final tags = TagOrder.arrange(distinct, tagOrder);
     final all = TagOrder.sortEntries(entries, tags);
     final selected = tags.where((t) => _sameTag(t, tag)).firstOrNull;
-    return HomeState.loadSucces(
+    return HomeState.loadSuccess(
       allValues: all,
       tags: tags,
       selectedTag: selected,

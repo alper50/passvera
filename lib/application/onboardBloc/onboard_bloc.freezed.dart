@@ -285,7 +285,7 @@ extension OnboardStatePatterns on OnboardState {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_Initial value)? initial,
     TResult Function(_OnboardNotShowed value)? onboardNotShowed,
-    TResult Function(_OnboarShowed value)? onboarShowed,
+    TResult Function(_OnboardShowed value)? onboardShowed,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -294,8 +294,8 @@ extension OnboardStatePatterns on OnboardState {
         return initial(_that);
       case _OnboardNotShowed() when onboardNotShowed != null:
         return onboardNotShowed(_that);
-      case _OnboarShowed() when onboarShowed != null:
-        return onboarShowed(_that);
+      case _OnboardShowed() when onboardShowed != null:
+        return onboardShowed(_that);
       case _:
         return orElse();
     }
@@ -318,7 +318,7 @@ extension OnboardStatePatterns on OnboardState {
   TResult map<TResult extends Object?>({
     required TResult Function(_Initial value) initial,
     required TResult Function(_OnboardNotShowed value) onboardNotShowed,
-    required TResult Function(_OnboarShowed value) onboarShowed,
+    required TResult Function(_OnboardShowed value) onboardShowed,
   }) {
     final _that = this;
     switch (_that) {
@@ -326,8 +326,8 @@ extension OnboardStatePatterns on OnboardState {
         return initial(_that);
       case _OnboardNotShowed():
         return onboardNotShowed(_that);
-      case _OnboarShowed():
-        return onboarShowed(_that);
+      case _OnboardShowed():
+        return onboardShowed(_that);
     }
   }
 
@@ -347,7 +347,7 @@ extension OnboardStatePatterns on OnboardState {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_Initial value)? initial,
     TResult? Function(_OnboardNotShowed value)? onboardNotShowed,
-    TResult? Function(_OnboarShowed value)? onboarShowed,
+    TResult? Function(_OnboardShowed value)? onboardShowed,
   }) {
     final _that = this;
     switch (_that) {
@@ -355,8 +355,8 @@ extension OnboardStatePatterns on OnboardState {
         return initial(_that);
       case _OnboardNotShowed() when onboardNotShowed != null:
         return onboardNotShowed(_that);
-      case _OnboarShowed() when onboarShowed != null:
-        return onboarShowed(_that);
+      case _OnboardShowed() when onboardShowed != null:
+        return onboardShowed(_that);
       case _:
         return null;
     }
@@ -378,7 +378,7 @@ extension OnboardStatePatterns on OnboardState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? onboardNotShowed,
-    TResult Function()? onboarShowed,
+    TResult Function()? onboardShowed,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -387,8 +387,8 @@ extension OnboardStatePatterns on OnboardState {
         return initial();
       case _OnboardNotShowed() when onboardNotShowed != null:
         return onboardNotShowed();
-      case _OnboarShowed() when onboarShowed != null:
-        return onboarShowed();
+      case _OnboardShowed() when onboardShowed != null:
+        return onboardShowed();
       case _:
         return orElse();
     }
@@ -411,7 +411,7 @@ extension OnboardStatePatterns on OnboardState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() onboardNotShowed,
-    required TResult Function() onboarShowed,
+    required TResult Function() onboardShowed,
   }) {
     final _that = this;
     switch (_that) {
@@ -419,8 +419,8 @@ extension OnboardStatePatterns on OnboardState {
         return initial();
       case _OnboardNotShowed():
         return onboardNotShowed();
-      case _OnboarShowed():
-        return onboarShowed();
+      case _OnboardShowed():
+        return onboardShowed();
     }
   }
 
@@ -440,7 +440,7 @@ extension OnboardStatePatterns on OnboardState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? onboardNotShowed,
-    TResult? Function()? onboarShowed,
+    TResult? Function()? onboardShowed,
   }) {
     final _that = this;
     switch (_that) {
@@ -448,8 +448,8 @@ extension OnboardStatePatterns on OnboardState {
         return initial();
       case _OnboardNotShowed() when onboardNotShowed != null:
         return onboardNotShowed();
-      case _OnboarShowed() when onboarShowed != null:
-        return onboarShowed();
+      case _OnboardShowed() when onboardShowed != null:
+        return onboardShowed();
       case _:
         return null;
     }
@@ -498,13 +498,13 @@ class _OnboardNotShowed implements OnboardState {
 
 /// @nodoc
 
-class _OnboarShowed implements OnboardState {
-  const _OnboarShowed();
+class _OnboardShowed implements OnboardState {
+  const _OnboardShowed();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _OnboarShowed);
+        (other.runtimeType == runtimeType && other is _OnboardShowed);
   }
 
   @override
@@ -512,7 +512,7 @@ class _OnboarShowed implements OnboardState {
 
   @override
   String toString() {
-    return 'OnboardState.onboarShowed()';
+    return 'OnboardState.onboardShowed()';
   }
 }
 

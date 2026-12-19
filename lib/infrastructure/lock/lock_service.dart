@@ -10,7 +10,7 @@ import 'package:passvera/domain/lock_constants.dart';
 import 'package:passvera/infrastructure/keys/keys_service.dart';
 import 'package:passvera/infrastructure/keys/storage_keys.dart';
 
-@LazySingleton()
+@lazySingleton
 class LockService {
   /// Legacy fixed salt used before per-install random salts.
   static const String _legacyPinSalt = 'passvera_pin_v1';

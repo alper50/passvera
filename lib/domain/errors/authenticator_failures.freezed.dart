@@ -56,8 +56,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult Function(_UnsupportedType value)? unsupportedType,
     TResult Function(_KeyAlreadyUsed value)? keyAlreadyUsed,
     TResult Function(_EmptySecret value)? emptySecret,
-    TResult Function(_PermissionDenied value)? permissionDenied,
     TResult Function(_MismatchedBatch value)? mismatchedBatch,
+    TResult Function(_CorruptedEntries value)? corruptedEntries,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -72,10 +72,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed(_that);
       case _EmptySecret() when emptySecret != null:
         return emptySecret(_that);
-      case _PermissionDenied() when permissionDenied != null:
-        return permissionDenied(_that);
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch(_that);
+      case _CorruptedEntries() when corruptedEntries != null:
+        return corruptedEntries(_that);
       case _:
         return orElse();
     }
@@ -101,8 +101,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     required TResult Function(_UnsupportedType value) unsupportedType,
     required TResult Function(_KeyAlreadyUsed value) keyAlreadyUsed,
     required TResult Function(_EmptySecret value) emptySecret,
-    required TResult Function(_PermissionDenied value) permissionDenied,
     required TResult Function(_MismatchedBatch value) mismatchedBatch,
+    required TResult Function(_CorruptedEntries value) corruptedEntries,
   }) {
     final _that = this;
     switch (_that) {
@@ -116,10 +116,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed(_that);
       case _EmptySecret():
         return emptySecret(_that);
-      case _PermissionDenied():
-        return permissionDenied(_that);
       case _MismatchedBatch():
         return mismatchedBatch(_that);
+      case _CorruptedEntries():
+        return corruptedEntries(_that);
     }
   }
 
@@ -142,8 +142,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult? Function(_UnsupportedType value)? unsupportedType,
     TResult? Function(_KeyAlreadyUsed value)? keyAlreadyUsed,
     TResult? Function(_EmptySecret value)? emptySecret,
-    TResult? Function(_PermissionDenied value)? permissionDenied,
     TResult? Function(_MismatchedBatch value)? mismatchedBatch,
+    TResult? Function(_CorruptedEntries value)? corruptedEntries,
   }) {
     final _that = this;
     switch (_that) {
@@ -157,10 +157,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed(_that);
       case _EmptySecret() when emptySecret != null:
         return emptySecret(_that);
-      case _PermissionDenied() when permissionDenied != null:
-        return permissionDenied(_that);
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch(_that);
+      case _CorruptedEntries() when corruptedEntries != null:
+        return corruptedEntries(_that);
       case _:
         return null;
     }
@@ -185,8 +185,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult Function()? unsupportedType,
     TResult Function()? keyAlreadyUsed,
     TResult Function()? emptySecret,
-    TResult Function()? permissionDenied,
     TResult Function()? mismatchedBatch,
+    TResult Function(int count)? corruptedEntries,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -201,10 +201,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed();
       case _EmptySecret() when emptySecret != null:
         return emptySecret();
-      case _PermissionDenied() when permissionDenied != null:
-        return permissionDenied();
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch();
+      case _CorruptedEntries() when corruptedEntries != null:
+        return corruptedEntries(_that.count);
       case _:
         return orElse();
     }
@@ -230,8 +230,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     required TResult Function() unsupportedType,
     required TResult Function() keyAlreadyUsed,
     required TResult Function() emptySecret,
-    required TResult Function() permissionDenied,
     required TResult Function() mismatchedBatch,
+    required TResult Function(int count) corruptedEntries,
   }) {
     final _that = this;
     switch (_that) {
@@ -245,10 +245,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed();
       case _EmptySecret():
         return emptySecret();
-      case _PermissionDenied():
-        return permissionDenied();
       case _MismatchedBatch():
         return mismatchedBatch();
+      case _CorruptedEntries():
+        return corruptedEntries(_that.count);
     }
   }
 
@@ -271,8 +271,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult? Function()? unsupportedType,
     TResult? Function()? keyAlreadyUsed,
     TResult? Function()? emptySecret,
-    TResult? Function()? permissionDenied,
     TResult? Function()? mismatchedBatch,
+    TResult? Function(int count)? corruptedEntries,
   }) {
     final _that = this;
     switch (_that) {
@@ -286,10 +286,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed();
       case _EmptySecret() when emptySecret != null:
         return emptySecret();
-      case _PermissionDenied() when permissionDenied != null:
-        return permissionDenied();
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch();
+      case _CorruptedEntries() when corruptedEntries != null:
+        return corruptedEntries(_that.count);
       case _:
         return null;
     }
@@ -442,26 +442,6 @@ class _EmptySecret implements AuthenticatorFailure {
 
 /// @nodoc
 
-class _PermissionDenied implements AuthenticatorFailure {
-  const _PermissionDenied();
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _PermissionDenied);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'AuthenticatorFailure.permissionDenied()';
-  }
-}
-
-/// @nodoc
-
 class _MismatchedBatch implements AuthenticatorFailure {
   const _MismatchedBatch();
 
@@ -477,6 +457,70 @@ class _MismatchedBatch implements AuthenticatorFailure {
   @override
   String toString() {
     return 'AuthenticatorFailure.mismatchedBatch()';
+  }
+}
+
+/// @nodoc
+
+class _CorruptedEntries implements AuthenticatorFailure {
+  const _CorruptedEntries({required this.count});
+
+  final int count;
+
+  /// Create a copy of AuthenticatorFailure
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$CorruptedEntriesCopyWith<_CorruptedEntries> get copyWith =>
+      __$CorruptedEntriesCopyWithImpl<_CorruptedEntries>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _CorruptedEntries &&
+            (identical(other.count, count) || other.count == count));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, count);
+
+  @override
+  String toString() {
+    return 'AuthenticatorFailure.corruptedEntries(count: $count)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$CorruptedEntriesCopyWith<$Res>
+    implements $AuthenticatorFailureCopyWith<$Res> {
+  factory _$CorruptedEntriesCopyWith(
+          _CorruptedEntries value, $Res Function(_CorruptedEntries) _then) =
+      __$CorruptedEntriesCopyWithImpl;
+  @useResult
+  $Res call({int count});
+}
+
+/// @nodoc
+class __$CorruptedEntriesCopyWithImpl<$Res>
+    implements _$CorruptedEntriesCopyWith<$Res> {
+  __$CorruptedEntriesCopyWithImpl(this._self, this._then);
+
+  final _CorruptedEntries _self;
+  final $Res Function(_CorruptedEntries) _then;
+
+  /// Create a copy of AuthenticatorFailure
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? count = null,
+  }) {
+    return _then(_CorruptedEntries(
+      count: null == count
+          ? _self.count
+          : count // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
   }
 }
 

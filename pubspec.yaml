@@ -1,20 +1,16 @@
 name: passvera
-description: A new Flutter project.
+description: Offline password manager and TOTP authenticator with end-to-end encrypted Google Drive backup.
 
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: 'none'
 
-
-
-version: 1.1.2+10
+version: 1.2.0+11
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
 
-
 dependencies:
   flutter:
     sdk: flutter
-  # local_auth: ^2.1.6
 
   #appSpecificUtils
   password_strength_checker: ^1.3.2    # password strength checks from both dictionary and bruteforce ways
@@ -52,7 +48,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # To add assets to your application, add an assets section, like this:
   assets:
     - assets/animation/
     - assets/google_fonts/OFL.txt
@@ -65,8 +60,3 @@ flutter:
           weight: 700
         - asset: assets/google_fonts/Quicksand-SemiBold.ttf
           weight: 500
-  #   - family: Trajan Pro
-  #     fonts:
-  #       - asset: fonts/TrajanPro.ttf
-  #       - asset: fonts/TrajanPro_Bold.ttf
-  #         weight: 700

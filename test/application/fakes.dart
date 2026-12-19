@@ -1,8 +1,11 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
 import 'package:passvera/domain/application_model.dart';
-import 'dart:async';
 
 import 'package:passvera/domain/authenticator_entry.dart';
+import 'package:passvera/domain/authenticator_load_result.dart';
 import 'package:passvera/domain/backup/backup_payload.dart';
 import 'package:passvera/domain/backup/backup_status.dart';
 import 'package:passvera/domain/backup/i_backup_repository.dart';
@@ -24,17 +27,34 @@ import 'package:passvera/domain/i_lock_repository.dart';
 import 'package:passvera/domain/i_screen_capture_repository.dart';
 
 class FakeLockRepository implements ILockRepository {
-  FakeLockRepository(this.isPinSetResult, {this.pin = '1234'});
+  FakeLockRepository(
+    this.isPinSetResult, {
+    this.pin = '1234',
+    this.lockoutSeconds = 0,
+  });
 
   final Either<LockFailure, bool> isPinSetResult;
   final String pin;
+  int lockoutSeconds;
+  Either<LockFailure, Unit>? verifyOverride;
 
   @override
   Future<Either<LockFailure, bool>> isPinSet() async => isPinSetResult;
 
   @override
-  Future<Either<LockFailure, Unit>> verifyPin({required String pin}) async =>
-      pin == this.pin ? const Right(unit) : const Left(LockFailure.wrongPin());
+  Future<Either<LockFailure, int>> getLockoutRemainingSeconds() async =>
+      Right(lockoutSeconds);
+
+  @override
+  Future<Either<LockFailure, Unit>> verifyPin({required String pin}) async {
+    if (verifyOverride != null) return verifyOverride!;
+    if (lockoutSeconds > 0) {
+      return Left(LockFailure.lockedOut(remainingSeconds: lockoutSeconds));
+    }
+    return pin == this.pin
+        ? const Right(unit)
+        : const Left(LockFailure.wrongPin());
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -42,12 +62,23 @@ class FakeLockRepository implements ILockRepository {
 }
 
 class FakeKeysRepository implements IKeysRepository {
+  final encryptCalls = <ApplicationModel>[];
+  Either<StorageFailure, Unit> encryptResult = const Right(unit);
   final updateCalls = <ApplicationModel>[];
+  final updateOldKeys = <String>[];
   Either<StorageFailure, Unit> updateResult = const Right(unit);
   List<ApplicationModel> storedValues = const [];
   bool onboardCompleted = false;
   List<String> tagOrder = const [];
   Either<StorageFailure, Unit> saveTagOrderResult = const Right(unit);
+
+  @override
+  Future<Either<StorageFailure, Unit>> encryptValue({
+    required ApplicationModel appModel,
+  }) async {
+    encryptCalls.add(appModel);
+    return encryptResult;
+  }
 
   @override
   Future<Either<StorageFailure, List<String>>> getTagOrder() async =>
@@ -75,6 +106,7 @@ class FakeKeysRepository implements IKeysRepository {
     required String oldKey,
   }) async {
     updateCalls.add(model);
+    updateOldKeys.add(oldKey);
     return updateResult;
   }
 
@@ -147,14 +179,24 @@ class FakeClipboardRepository implements IClipboardRepository {
 }
 
 class FakeAuthenticatorRepository implements IAuthenticatorRepository {
-  FakeAuthenticatorRepository(this.existing);
+  FakeAuthenticatorRepository(this.existing, {this.corruptedCount = 0});
 
   final List<AuthenticatorEntry> existing;
+  final int corruptedCount;
   final saved = <AuthenticatorEntry>[];
 
   @override
   Future<Either<AuthenticatorFailure, List<AuthenticatorEntry>>>
       getAll() async => Right(existing);
+
+  @override
+  Future<Either<AuthenticatorFailure, AuthenticatorLoadResult>>
+      loadAll() async => Right(
+            AuthenticatorLoadResult(
+              entries: existing,
+              corruptedCount: corruptedCount,
+            ),
+          );
 
   @override
   Future<Either<AuthenticatorFailure, int>> addEntries(
@@ -188,6 +230,8 @@ class FakeBackupRepository implements IBackupRepository {
           lastSuccessAt: lastSuccessAt,
           hasPendingChanges: pending,
         );
+
+  static final RecoveryKey dummyKey = RecoveryKey.generate(Random(1));
 
   /// What [openRemoteBackup] returns for [backupKey].
   BackupPayload payload = BackupPayload(

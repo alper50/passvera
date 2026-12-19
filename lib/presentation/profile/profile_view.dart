@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:passvera/application/appearanceBloc/appearance_bloc.dart';
 import 'package:passvera/application/lockBloc/lock_bloc.dart';
 import 'package:passvera/domain/appearance_mode.dart';
+import 'package:passvera/domain/errors/lock_failures.dart';
 import 'package:passvera/domain/lock_constants.dart';
 import 'package:passvera/injection.dart';
 import 'package:passvera/presentation/backup/backup_view.dart';
@@ -45,8 +48,32 @@ class _ProfileViewBodyState extends State<_ProfileViewBody> {
   String _currentPin = '';
   String? _error;
   bool _awaitingConfirm = false;
+  Timer? _lockoutTimer;
+
+  bool get _needsCurrentPin =>
+      _flow == _PinFlow.changeCurrent || _flow == _PinFlow.remove;
+
+  @override
+  void dispose() {
+    _lockoutTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startLockoutTicker() {
+    _lockoutTimer?.cancel();
+    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      context.read<LockBloc>().add(const LockEvent.refreshLockout());
+    });
+  }
+
+  void _stopLockoutTicker() {
+    _lockoutTimer?.cancel();
+    _lockoutTimer = null;
+  }
 
   void _resetFlow() {
+    _stopLockoutTicker();
     setState(() {
       _flow = _PinFlow.none;
       _pin = '';
@@ -58,14 +85,25 @@ class _ProfileViewBodyState extends State<_ProfileViewBody> {
   }
 
   void _startFlow(_PinFlow flow) {
+    _stopLockoutTicker();
+    final bloc = context.read<LockBloc>();
+    final needsCurrent =
+        flow == _PinFlow.changeCurrent || flow == _PinFlow.remove;
+    final lockedOut = needsCurrent && bloc.state.isLockedOut;
     setState(() {
       _flow = flow;
       _pin = '';
       _confirmPin = '';
       _currentPin = '';
-      _error = null;
+      _error = lockedOut
+          ? 'Too many attempts. Try again in ${bloc.state.lockoutRemainingSeconds}s'
+          : null;
       _awaitingConfirm = false;
     });
+    if (needsCurrent) {
+      bloc.add(const LockEvent.refreshLockout());
+      if (lockedOut) _startLockoutTicker();
+    }
   }
 
   void _onPinInput(String value) {
@@ -95,13 +133,8 @@ class _ProfileViewBodyState extends State<_ProfileViewBody> {
         }
         break;
       case _PinFlow.changeCurrent:
-        setState(() {
-          _currentPin = active;
-          _flow = _PinFlow.changeNew;
-          _pin = '';
-          _confirmPin = '';
-          _awaitingConfirm = false;
-        });
+        _currentPin = active;
+        bloc.add(LockEvent.verifyPin(pin: active));
         break;
       case _PinFlow.changeNew:
         if (!_awaitingConfirm) {
@@ -172,19 +205,78 @@ class _ProfileViewBodyState extends State<_ProfileViewBody> {
         ),
         BlocListener<LockBloc, AppLockState>(
           listenWhen: (p, c) =>
+              p.verifyFailureOrSuccess != c.verifyFailureOrSuccess,
+          listener: (context, state) {
+            if (_flow != _PinFlow.changeCurrent) return;
+            state.verifyFailureOrSuccess.fold(
+              () {},
+              (either) => either.fold(
+                (failure) {
+                  setState(() {
+                    _error = failure.message;
+                    _pin = '';
+                    _currentPin = '';
+                  });
+                  if (state.isLockedOut) _startLockoutTicker();
+                },
+                (_) {
+                  _stopLockoutTicker();
+                  setState(() {
+                    _flow = _PinFlow.changeNew;
+                    _pin = '';
+                    _confirmPin = '';
+                    _awaitingConfirm = false;
+                    _error = null;
+                  });
+                },
+              ),
+            );
+          },
+        ),
+        BlocListener<LockBloc, AppLockState>(
+          listenWhen: (p, c) =>
+              p.lockoutRemainingSeconds != c.lockoutRemainingSeconds,
+          listener: (context, state) {
+            if (!_needsCurrentPin) return;
+            if (state.isLockedOut) {
+              setState(() {
+                _error =
+                    'Too many attempts. Try again in ${state.lockoutRemainingSeconds}s';
+              });
+              _startLockoutTicker();
+            } else {
+              _stopLockoutTicker();
+              if (_error != null && _error!.startsWith('Too many attempts')) {
+                setState(() => _error = null);
+              }
+            }
+          },
+        ),
+        BlocListener<LockBloc, AppLockState>(
+          listenWhen: (p, c) =>
               p.updateFailureOrSuccess != c.updateFailureOrSuccess,
           listener: (context, state) {
             state.updateFailureOrSuccess.fold(
               () {},
               (either) => either.fold(
-                (failure) => setState(() {
-                  _error = failure.message;
-                  _pin = '';
-                  _confirmPin = '';
-                  _awaitingConfirm = false;
-                  _flow = _PinFlow.changeCurrent;
-                  _currentPin = '';
-                }),
+                (failure) {
+                  final stayOnNew = failure.maybeWhen(
+                    pinMismatch: () => true,
+                    invalidPin: () => true,
+                    orElse: () => false,
+                  );
+                  setState(() {
+                    _error = failure.message;
+                    _pin = '';
+                    _confirmPin = '';
+                    _awaitingConfirm = false;
+                    if (!stayOnNew) {
+                      _flow = _PinFlow.changeCurrent;
+                      _currentPin = '';
+                    }
+                  });
+                  if (state.isLockedOut) _startLockoutTicker();
+                },
                 (_) {
                   showMySnackBar(context: context, message: 'PIN updated');
                   _resetFlow();
@@ -203,10 +295,13 @@ class _ProfileViewBodyState extends State<_ProfileViewBody> {
             state.removeFailureOrSuccess.fold(
               () {},
               (either) => either.fold(
-                (failure) => setState(() {
-                  _error = failure.message;
-                  _pin = '';
-                }),
+                (failure) {
+                  setState(() {
+                    _error = failure.message;
+                    _pin = '';
+                  });
+                  if (state.isLockedOut) _startLockoutTicker();
+                },
                 (_) {
                   showMySnackBar(context: context, message: 'PIN removed');
                   _resetFlow();
@@ -236,13 +331,14 @@ class _ProfileViewBodyState extends State<_ProfileViewBody> {
         body: BlocBuilder<LockBloc, AppLockState>(
           builder: (context, state) {
             if (_flow != _PinFlow.none) {
+              final lockedOut = _needsCurrentPin && state.isLockedOut;
               return Padding(
                 padding: const EdgeInsets.all(24),
                 child: PinPad(
                   pin: _awaitingConfirm ? _confirmPin : _pin,
                   title: _flowTitle(),
                   errorText: _error,
-                  enabled: !state.isLoading,
+                  enabled: !state.isLoading && !lockedOut,
                   onChanged: _onPinInput,
                 ),
               );

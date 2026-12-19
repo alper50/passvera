@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:passvera/domain/authenticator_entry.dart';
+import 'package:passvera/domain/authenticator_load_result.dart';
 import 'package:passvera/domain/errors/authenticator_failures.dart';
 import 'package:passvera/domain/i_authenticator_repository.dart';
 import 'package:passvera/infrastructure/authenticator/authenticator_service.dart';
@@ -25,6 +26,11 @@ class AuthenticatorRepository implements IAuthenticatorRepository {
   @override
   Future<Either<AuthenticatorFailure, List<AuthenticatorEntry>>> getAll() {
     return _service.getAll();
+  }
+
+  @override
+  Future<Either<AuthenticatorFailure, AuthenticatorLoadResult>> loadAll() {
+    return _service.loadAll();
   }
 
   @override

@@ -59,6 +59,7 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
     TResult Function(_SetupCancelled value)? setupCancelled,
     TResult Function(_RevealRequested value)? revealRequested,
     TResult Function(_RevealHidden value)? revealHidden,
+    TResult Function(_LockoutRefreshed value)? lockoutRefreshed,
     TResult Function(_TestRequested value)? testRequested,
     TResult Function(_ReconnectRequested value)? reconnectRequested,
     TResult Function(_AccountChangeConfirmed value)? accountChangeConfirmed,
@@ -84,6 +85,8 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
         return revealRequested(_that);
       case _RevealHidden() when revealHidden != null:
         return revealHidden(_that);
+      case _LockoutRefreshed() when lockoutRefreshed != null:
+        return lockoutRefreshed(_that);
       case _TestRequested() when testRequested != null:
         return testRequested(_that);
       case _ReconnectRequested() when reconnectRequested != null:
@@ -123,6 +126,7 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
     required TResult Function(_SetupCancelled value) setupCancelled,
     required TResult Function(_RevealRequested value) revealRequested,
     required TResult Function(_RevealHidden value) revealHidden,
+    required TResult Function(_LockoutRefreshed value) lockoutRefreshed,
     required TResult Function(_TestRequested value) testRequested,
     required TResult Function(_ReconnectRequested value) reconnectRequested,
     required TResult Function(_AccountChangeConfirmed value)
@@ -149,6 +153,8 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
         return revealRequested(_that);
       case _RevealHidden():
         return revealHidden(_that);
+      case _LockoutRefreshed():
+        return lockoutRefreshed(_that);
       case _TestRequested():
         return testRequested(_that);
       case _ReconnectRequested():
@@ -184,6 +190,7 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
     TResult? Function(_SetupCancelled value)? setupCancelled,
     TResult? Function(_RevealRequested value)? revealRequested,
     TResult? Function(_RevealHidden value)? revealHidden,
+    TResult? Function(_LockoutRefreshed value)? lockoutRefreshed,
     TResult? Function(_TestRequested value)? testRequested,
     TResult? Function(_ReconnectRequested value)? reconnectRequested,
     TResult? Function(_AccountChangeConfirmed value)? accountChangeConfirmed,
@@ -208,6 +215,8 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
         return revealRequested(_that);
       case _RevealHidden() when revealHidden != null:
         return revealHidden(_that);
+      case _LockoutRefreshed() when lockoutRefreshed != null:
+        return lockoutRefreshed(_that);
       case _TestRequested() when testRequested != null:
         return testRequested(_that);
       case _ReconnectRequested() when reconnectRequested != null:
@@ -245,6 +254,7 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
     TResult Function()? setupCancelled,
     TResult Function(String? pin)? revealRequested,
     TResult Function()? revealHidden,
+    TResult Function()? lockoutRefreshed,
     TResult Function(List<String> words)? testRequested,
     TResult Function()? reconnectRequested,
     TResult Function()? accountChangeConfirmed,
@@ -270,6 +280,8 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
         return revealRequested(_that.pin);
       case _RevealHidden() when revealHidden != null:
         return revealHidden();
+      case _LockoutRefreshed() when lockoutRefreshed != null:
+        return lockoutRefreshed();
       case _TestRequested() when testRequested != null:
         return testRequested(_that.words);
       case _ReconnectRequested() when reconnectRequested != null:
@@ -308,6 +320,7 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
     required TResult Function() setupCancelled,
     required TResult Function(String? pin) revealRequested,
     required TResult Function() revealHidden,
+    required TResult Function() lockoutRefreshed,
     required TResult Function(List<String> words) testRequested,
     required TResult Function() reconnectRequested,
     required TResult Function() accountChangeConfirmed,
@@ -332,6 +345,8 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
         return revealRequested(_that.pin);
       case _RevealHidden():
         return revealHidden();
+      case _LockoutRefreshed():
+        return lockoutRefreshed();
       case _TestRequested():
         return testRequested(_that.words);
       case _ReconnectRequested():
@@ -367,6 +382,7 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
     TResult? Function()? setupCancelled,
     TResult? Function(String? pin)? revealRequested,
     TResult? Function()? revealHidden,
+    TResult? Function()? lockoutRefreshed,
     TResult? Function(List<String> words)? testRequested,
     TResult? Function()? reconnectRequested,
     TResult? Function()? accountChangeConfirmed,
@@ -391,6 +407,8 @@ extension BackupSettingsEventPatterns on BackupSettingsEvent {
         return revealRequested(_that.pin);
       case _RevealHidden() when revealHidden != null:
         return revealHidden();
+      case _LockoutRefreshed() when lockoutRefreshed != null:
+        return lockoutRefreshed();
       case _TestRequested() when testRequested != null:
         return testRequested(_that.words);
       case _ReconnectRequested() when reconnectRequested != null:
@@ -664,6 +682,26 @@ class _RevealHidden implements BackupSettingsEvent {
 
 /// @nodoc
 
+class _LockoutRefreshed implements BackupSettingsEvent {
+  const _LockoutRefreshed();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _LockoutRefreshed);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'BackupSettingsEvent.lockoutRefreshed()';
+  }
+}
+
+/// @nodoc
+
 class _TestRequested implements BackupSettingsEvent {
   const _TestRequested(final List<String> words) : _words = words;
 
@@ -863,6 +901,7 @@ mixin _$BackupSettingsState {
 
   /// Showing the key needs the PIN when one is set.
   bool get isPinSet;
+  int get lockoutRemainingSeconds;
   bool get isBusy;
   BackupSetupStep get setupStep;
   String? get setupAccount;
@@ -898,6 +937,9 @@ mixin _$BackupSettingsState {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.isPinSet, isPinSet) ||
                 other.isPinSet == isPinSet) &&
+            (identical(
+                    other.lockoutRemainingSeconds, lockoutRemainingSeconds) ||
+                other.lockoutRemainingSeconds == lockoutRemainingSeconds) &&
             (identical(other.isBusy, isBusy) || other.isBusy == isBusy) &&
             (identical(other.setupStep, setupStep) ||
                 other.setupStep == setupStep) &&
@@ -922,6 +964,7 @@ mixin _$BackupSettingsState {
       runtimeType,
       status,
       isPinSet,
+      lockoutRemainingSeconds,
       isBusy,
       setupStep,
       setupAccount,
@@ -935,7 +978,7 @@ mixin _$BackupSettingsState {
 
   @override
   String toString() {
-    return 'BackupSettingsState(status: $status, isPinSet: $isPinSet, isBusy: $isBusy, setupStep: $setupStep, setupAccount: $setupAccount, pendingKey: $pendingKey, confirmPositions: $confirmPositions, revealedKey: $revealedKey, pendingAccount: $pendingAccount, failure: $failure, lockFailure: $lockFailure, notice: $notice)';
+    return 'BackupSettingsState(status: $status, isPinSet: $isPinSet, lockoutRemainingSeconds: $lockoutRemainingSeconds, isBusy: $isBusy, setupStep: $setupStep, setupAccount: $setupAccount, pendingKey: $pendingKey, confirmPositions: $confirmPositions, revealedKey: $revealedKey, pendingAccount: $pendingAccount, failure: $failure, lockFailure: $lockFailure, notice: $notice)';
   }
 }
 
@@ -948,6 +991,7 @@ abstract mixin class $BackupSettingsStateCopyWith<$Res> {
   $Res call(
       {BackupStatus? status,
       bool isPinSet,
+      int lockoutRemainingSeconds,
       bool isBusy,
       BackupSetupStep setupStep,
       String? setupAccount,
@@ -979,6 +1023,7 @@ class _$BackupSettingsStateCopyWithImpl<$Res>
   $Res call({
     Object? status = freezed,
     Object? isPinSet = null,
+    Object? lockoutRemainingSeconds = null,
     Object? isBusy = null,
     Object? setupStep = null,
     Object? setupAccount = freezed,
@@ -999,6 +1044,10 @@ class _$BackupSettingsStateCopyWithImpl<$Res>
           ? _self.isPinSet
           : isPinSet // ignore: cast_nullable_to_non_nullable
               as bool,
+      lockoutRemainingSeconds: null == lockoutRemainingSeconds
+          ? _self.lockoutRemainingSeconds
+          : lockoutRemainingSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
       isBusy: null == isBusy
           ? _self.isBusy
           : isBusy // ignore: cast_nullable_to_non_nullable
@@ -1181,6 +1230,7 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
     TResult Function(
             BackupStatus? status,
             bool isPinSet,
+            int lockoutRemainingSeconds,
             bool isBusy,
             BackupSetupStep setupStep,
             String? setupAccount,
@@ -1200,6 +1250,7 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
         return $default(
             _that.status,
             _that.isPinSet,
+            _that.lockoutRemainingSeconds,
             _that.isBusy,
             _that.setupStep,
             _that.setupAccount,
@@ -1233,6 +1284,7 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
     TResult Function(
             BackupStatus? status,
             bool isPinSet,
+            int lockoutRemainingSeconds,
             bool isBusy,
             BackupSetupStep setupStep,
             String? setupAccount,
@@ -1251,6 +1303,7 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
         return $default(
             _that.status,
             _that.isPinSet,
+            _that.lockoutRemainingSeconds,
             _that.isBusy,
             _that.setupStep,
             _that.setupAccount,
@@ -1283,6 +1336,7 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
     TResult? Function(
             BackupStatus? status,
             bool isPinSet,
+            int lockoutRemainingSeconds,
             bool isBusy,
             BackupSetupStep setupStep,
             String? setupAccount,
@@ -1301,6 +1355,7 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
         return $default(
             _that.status,
             _that.isPinSet,
+            _that.lockoutRemainingSeconds,
             _that.isBusy,
             _that.setupStep,
             _that.setupAccount,
@@ -1319,10 +1374,11 @@ extension BackupSettingsStatePatterns on BackupSettingsState {
 
 /// @nodoc
 
-class _BackupSettingsState implements BackupSettingsState {
+class _BackupSettingsState extends BackupSettingsState {
   const _BackupSettingsState(
       {this.status,
       required this.isPinSet,
+      required this.lockoutRemainingSeconds,
       required this.isBusy,
       required this.setupStep,
       this.setupAccount,
@@ -1333,7 +1389,8 @@ class _BackupSettingsState implements BackupSettingsState {
       required this.failure,
       required this.lockFailure,
       required this.notice})
-      : _confirmPositions = confirmPositions;
+      : _confirmPositions = confirmPositions,
+        super._();
 
   @override
   final BackupStatus? status;
@@ -1341,6 +1398,8 @@ class _BackupSettingsState implements BackupSettingsState {
   /// Showing the key needs the PIN when one is set.
   @override
   final bool isPinSet;
+  @override
+  final int lockoutRemainingSeconds;
   @override
   final bool isBusy;
   @override
@@ -1395,6 +1454,9 @@ class _BackupSettingsState implements BackupSettingsState {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.isPinSet, isPinSet) ||
                 other.isPinSet == isPinSet) &&
+            (identical(
+                    other.lockoutRemainingSeconds, lockoutRemainingSeconds) ||
+                other.lockoutRemainingSeconds == lockoutRemainingSeconds) &&
             (identical(other.isBusy, isBusy) || other.isBusy == isBusy) &&
             (identical(other.setupStep, setupStep) ||
                 other.setupStep == setupStep) &&
@@ -1419,6 +1481,7 @@ class _BackupSettingsState implements BackupSettingsState {
       runtimeType,
       status,
       isPinSet,
+      lockoutRemainingSeconds,
       isBusy,
       setupStep,
       setupAccount,
@@ -1432,7 +1495,7 @@ class _BackupSettingsState implements BackupSettingsState {
 
   @override
   String toString() {
-    return 'BackupSettingsState(status: $status, isPinSet: $isPinSet, isBusy: $isBusy, setupStep: $setupStep, setupAccount: $setupAccount, pendingKey: $pendingKey, confirmPositions: $confirmPositions, revealedKey: $revealedKey, pendingAccount: $pendingAccount, failure: $failure, lockFailure: $lockFailure, notice: $notice)';
+    return 'BackupSettingsState(status: $status, isPinSet: $isPinSet, lockoutRemainingSeconds: $lockoutRemainingSeconds, isBusy: $isBusy, setupStep: $setupStep, setupAccount: $setupAccount, pendingKey: $pendingKey, confirmPositions: $confirmPositions, revealedKey: $revealedKey, pendingAccount: $pendingAccount, failure: $failure, lockFailure: $lockFailure, notice: $notice)';
   }
 }
 
@@ -1447,6 +1510,7 @@ abstract mixin class _$BackupSettingsStateCopyWith<$Res>
   $Res call(
       {BackupStatus? status,
       bool isPinSet,
+      int lockoutRemainingSeconds,
       bool isBusy,
       BackupSetupStep setupStep,
       String? setupAccount,
@@ -1481,6 +1545,7 @@ class __$BackupSettingsStateCopyWithImpl<$Res>
   $Res call({
     Object? status = freezed,
     Object? isPinSet = null,
+    Object? lockoutRemainingSeconds = null,
     Object? isBusy = null,
     Object? setupStep = null,
     Object? setupAccount = freezed,
@@ -1501,6 +1566,10 @@ class __$BackupSettingsStateCopyWithImpl<$Res>
           ? _self.isPinSet
           : isPinSet // ignore: cast_nullable_to_non_nullable
               as bool,
+      lockoutRemainingSeconds: null == lockoutRemainingSeconds
+          ? _self.lockoutRemainingSeconds
+          : lockoutRemainingSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
       isBusy: null == isBusy
           ? _self.isBusy
           : isBusy // ignore: cast_nullable_to_non_nullable

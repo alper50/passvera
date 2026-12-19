@@ -7,7 +7,7 @@ part 'onboard_event.dart';
 part 'onboard_state.dart';
 part 'onboard_bloc.freezed.dart';
 
-@Injectable()
+@injectable
 class OnboardBloc extends Bloc<OnboardEvent, OnboardState> {
   final IKeysRepository keysRepository;
   OnboardBloc(this.keysRepository) : super(const _Initial()) {
@@ -19,16 +19,17 @@ class OnboardBloc extends Bloc<OnboardEvent, OnboardState> {
             // Unreadable storage must not route to onboarding: that flow
             // ends on Home and would skip the lock. The lock gate handles
             // storage errors (fail closed).
-            (_) => emit(const OnboardState.onboarShowed()),
+            (_) => emit(const OnboardState.onboardShowed()),
             (completed) => emit(
               completed
-                  ? const OnboardState.onboarShowed()
+                  ? const OnboardState.onboardShowed()
                   : const OnboardState.onboardNotShowed(),
             ),
           );
         },
         setOnboard: (_) async {
           await keysRepository.completeOnboard();
+          emit(const OnboardState.onboardShowed());
         },
       );
     });

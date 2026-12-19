@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:passvera/application/clipboardBloc/clipboard_bloc.dart';
+import 'package:passvera/application/homeBloc/home_bloc.dart';
 import 'package:passvera/domain/application_model.dart';
 import 'package:passvera/presentation/core/route/route.dart';
 import 'package:passvera/presentation/core/theme/brand_surface.dart';
@@ -22,7 +23,14 @@ class PassContainerWidget extends StatelessWidget {
     final cardColor = Color(currentModel.colorValue);
 
     return InkWell(
-      onTap: () => context.router.push(PassDetailRoute(model: currentModel)),
+      onTap: () async {
+        final changed = await context.router.push<bool>(
+          PassDetailRoute(model: currentModel),
+        );
+        if (changed == true && context.mounted) {
+          context.read<HomeBloc>().add(const HomeEvent.getAllValues());
+        }
+      },
       child: Container(
         margin: const EdgeInsets.all(10.0),
         padding: const EdgeInsets.all(15.0),

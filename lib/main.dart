@@ -14,7 +14,7 @@ import 'package:passvera/presentation/core/widgets/startup_failure_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await InitializeApp.initalize();
+  await InitializeApp.initialize();
   final storageReady = await InitializeApp.prepareStorage();
   runApp(
     storageReady

@@ -86,4 +86,48 @@ void main() {
     await wait();
     expect(repository.uploads, 0);
   });
+
+  test('schedules retry when statusRefreshRequested sees pending changes',
+      () async {
+    repository = FakeBackupRepository(enabled: false);
+    bloc = build(repository)..add(const BackupSyncEvent.started());
+    await wait(1);
+
+    // Simulate BackupService.enable() saving settings while first upload failed.
+    repository.backupResults.add(const Left(BackupFailure.network()));
+    await repository.markPendingChanges();
+    await repository.enable(
+      key: FakeBackupRepository.dummyKey,
+      accountEmail: 'me@example.com',
+    );
+    await repository.markPendingChanges();
+    expect(repository.uploads, 1);
+
+    bloc.add(const BackupSyncEvent.statusRefreshRequested());
+    await wait(1);
+    expect(repository.uploads, 1, reason: 'waiting for backoff');
+
+    await wait(4);
+    expect(repository.uploads, 2);
+    expect(bloc.state.status!.hasPendingChanges, isFalse);
+    expect(bloc.state.lastFailure, none<BackupFailure>());
+  });
+
+  test('disabling backup cancels pending retries and clears lastFailure',
+      () async {
+    repository = FakeBackupRepository(pending: true)
+      ..backupResults.add(const Left(BackupFailure.network()));
+    bloc = build(repository)..add(const BackupSyncEvent.started());
+
+    await wait(1);
+    expect(repository.uploads, 1);
+    expect(bloc.state.lastFailure, some(const BackupFailure.network()));
+
+    await repository.disable(deleteRemote: false);
+    bloc.add(const BackupSyncEvent.statusRefreshRequested());
+    await wait(5);
+
+    expect(repository.uploads, 1, reason: 'retry timer cancelled');
+    expect(bloc.state.lastFailure, none<BackupFailure>());
+  });
 }

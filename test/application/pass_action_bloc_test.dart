@@ -22,7 +22,7 @@ void main() {
 
     expect(repository.updateCalls, isEmpty);
     expect(
-      bloc.state.updateFailureOrSucces,
+      bloc.state.updateFailureOrSuccess,
       some(const Left<StorageFailure, Unit>(StorageFailure.emptyKey())),
     );
   });
@@ -33,7 +33,7 @@ void main() {
     final bloc = PassActionBloc(repository);
     final results = <Option<Either<StorageFailure, Unit>>>[];
     final sub = bloc.stream
-        .map((s) => s.updateFailureOrSucces)
+        .map((s) => s.updateFailureOrSuccess)
         .where((o) => o.isSome())
         .listen(results.add);
 
@@ -48,5 +48,24 @@ void main() {
     await sub.cancel();
 
     expect(results, hasLength(2));
+  });
+
+  test('trims the updated key while preserving oldKey for storage lookup',
+      () async {
+    final repository = FakeKeysRepository();
+    final bloc = PassActionBloc(repository);
+    addTearDown(bloc.close);
+
+    bloc.add(
+      const PassActionEvent.updatePass(
+        pass: ApplicationModel(key: '  Gmail  ', value: 'secret', tag: ' Mail '),
+        oldKey: 'Gmail ',
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repository.updateCalls.single.key, 'Gmail');
+    expect(repository.updateCalls.single.tag, 'Mail');
+    expect(repository.updateOldKeys.single, 'Gmail ');
   });
 }

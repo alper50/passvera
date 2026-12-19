@@ -21,11 +21,14 @@ enum BackupSettingsNotice {
 
 @freezed
 abstract class BackupSettingsState with _$BackupSettingsState {
+  const BackupSettingsState._();
+
   const factory BackupSettingsState({
     BackupStatus? status,
 
     /// Showing the key needs the PIN when one is set.
     required bool isPinSet,
+    required int lockoutRemainingSeconds,
     required bool isBusy,
     required BackupSetupStep setupStep,
     String? setupAccount,
@@ -48,6 +51,7 @@ abstract class BackupSettingsState with _$BackupSettingsState {
 
   factory BackupSettingsState.initial() => BackupSettingsState(
         isPinSet: true,
+        lockoutRemainingSeconds: 0,
         isBusy: false,
         setupStep: BackupSetupStep.none,
         confirmPositions: const [],
@@ -55,4 +59,6 @@ abstract class BackupSettingsState with _$BackupSettingsState {
         lockFailure: none(),
         notice: none(),
       );
+
+  bool get isLockedOut => lockoutRemainingSeconds > 0;
 }

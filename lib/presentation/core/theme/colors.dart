@@ -26,15 +26,7 @@ class MyColors {
 
   static const Color error = Color.fromARGB(255, 235, 110, 110);
 
-  static const Color indicatorInactive = Color(0xFF424242);
-
   static const Color transparent = Colors.transparent;
-
-  // Legacy aliases used in older theme comments / snackbar.
-  static const Color primaryColor = brand;
-  static const Color lightBackgroundColor = surface;
-  static const Color errorColor = error;
-  static const Color transparentColor = transparent;
 }
 
 /// Colors of UI drawn on the app background, per theme. Same roles as the

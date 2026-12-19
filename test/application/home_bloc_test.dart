@@ -24,7 +24,7 @@ void main() {
               String? selectedTag)
           read) {
     return bloc.state.maybeMap(
-      loadSucces: (s) => read(s.values, s.tags, s.selectedTag),
+      loadSuccess: (s) => read(s.values, s.tags, s.selectedTag),
       orElse: () => throw StateError('not loaded: ${bloc.state}'),
     );
   }

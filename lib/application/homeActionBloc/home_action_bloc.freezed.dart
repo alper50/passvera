@@ -365,7 +365,7 @@ class __$EncryptValueCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$HomeActionState {
-  Option<Either<StorageFailure, Unit>> get verifyFailureOrSucces;
+  Option<Either<StorageFailure, Unit>> get verifyFailureOrSuccess;
 
   /// Create a copy of HomeActionState
   /// with the given fields replaced by the non-null parameter values.
@@ -380,16 +380,16 @@ mixin _$HomeActionState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is HomeActionState &&
-            (identical(other.verifyFailureOrSucces, verifyFailureOrSucces) ||
-                other.verifyFailureOrSucces == verifyFailureOrSucces));
+            (identical(other.verifyFailureOrSuccess, verifyFailureOrSuccess) ||
+                other.verifyFailureOrSuccess == verifyFailureOrSuccess));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, verifyFailureOrSucces);
+  int get hashCode => Object.hash(runtimeType, verifyFailureOrSuccess);
 
   @override
   String toString() {
-    return 'HomeActionState(verifyFailureOrSucces: $verifyFailureOrSucces)';
+    return 'HomeActionState(verifyFailureOrSuccess: $verifyFailureOrSuccess)';
   }
 }
 
@@ -399,7 +399,7 @@ abstract mixin class $HomeActionStateCopyWith<$Res> {
           HomeActionState value, $Res Function(HomeActionState) _then) =
       _$HomeActionStateCopyWithImpl;
   @useResult
-  $Res call({Option<Either<StorageFailure, Unit>> verifyFailureOrSucces});
+  $Res call({Option<Either<StorageFailure, Unit>> verifyFailureOrSuccess});
 }
 
 /// @nodoc
@@ -415,12 +415,12 @@ class _$HomeActionStateCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? verifyFailureOrSucces = null,
+    Object? verifyFailureOrSuccess = null,
   }) {
     return _then(_self.copyWith(
-      verifyFailureOrSucces: null == verifyFailureOrSucces
-          ? _self.verifyFailureOrSucces
-          : verifyFailureOrSucces // ignore: cast_nullable_to_non_nullable
+      verifyFailureOrSuccess: null == verifyFailureOrSuccess
+          ? _self.verifyFailureOrSuccess
+          : verifyFailureOrSuccess // ignore: cast_nullable_to_non_nullable
               as Option<Either<StorageFailure, Unit>>,
     ));
   }
@@ -520,14 +520,14 @@ extension HomeActionStatePatterns on HomeActionState {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
     TResult Function(
-            Option<Either<StorageFailure, Unit>> verifyFailureOrSucces)?
+            Option<Either<StorageFailure, Unit>> verifyFailureOrSuccess)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _HomeActionState() when $default != null:
-        return $default(_that.verifyFailureOrSucces);
+        return $default(_that.verifyFailureOrSuccess);
       case _:
         return orElse();
     }
@@ -548,13 +548,14 @@ extension HomeActionStatePatterns on HomeActionState {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(Option<Either<StorageFailure, Unit>> verifyFailureOrSucces)
+    TResult Function(
+            Option<Either<StorageFailure, Unit>> verifyFailureOrSuccess)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _HomeActionState():
-        return $default(_that.verifyFailureOrSucces);
+        return $default(_that.verifyFailureOrSuccess);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -575,13 +576,13 @@ extension HomeActionStatePatterns on HomeActionState {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
     TResult? Function(
-            Option<Either<StorageFailure, Unit>> verifyFailureOrSucces)?
+            Option<Either<StorageFailure, Unit>> verifyFailureOrSuccess)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _HomeActionState() when $default != null:
-        return $default(_that.verifyFailureOrSucces);
+        return $default(_that.verifyFailureOrSuccess);
       case _:
         return null;
     }
@@ -591,10 +592,10 @@ extension HomeActionStatePatterns on HomeActionState {
 /// @nodoc
 
 class _HomeActionState implements HomeActionState {
-  const _HomeActionState({required this.verifyFailureOrSucces});
+  const _HomeActionState({required this.verifyFailureOrSuccess});
 
   @override
-  final Option<Either<StorageFailure, Unit>> verifyFailureOrSucces;
+  final Option<Either<StorageFailure, Unit>> verifyFailureOrSuccess;
 
   /// Create a copy of HomeActionState
   /// with the given fields replaced by the non-null parameter values.
@@ -609,16 +610,16 @@ class _HomeActionState implements HomeActionState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _HomeActionState &&
-            (identical(other.verifyFailureOrSucces, verifyFailureOrSucces) ||
-                other.verifyFailureOrSucces == verifyFailureOrSucces));
+            (identical(other.verifyFailureOrSuccess, verifyFailureOrSuccess) ||
+                other.verifyFailureOrSuccess == verifyFailureOrSuccess));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, verifyFailureOrSucces);
+  int get hashCode => Object.hash(runtimeType, verifyFailureOrSuccess);
 
   @override
   String toString() {
-    return 'HomeActionState(verifyFailureOrSucces: $verifyFailureOrSucces)';
+    return 'HomeActionState(verifyFailureOrSuccess: $verifyFailureOrSuccess)';
   }
 }
 
@@ -630,7 +631,7 @@ abstract mixin class _$HomeActionStateCopyWith<$Res>
       __$HomeActionStateCopyWithImpl;
   @override
   @useResult
-  $Res call({Option<Either<StorageFailure, Unit>> verifyFailureOrSucces});
+  $Res call({Option<Either<StorageFailure, Unit>> verifyFailureOrSuccess});
 }
 
 /// @nodoc
@@ -646,12 +647,12 @@ class __$HomeActionStateCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? verifyFailureOrSucces = null,
+    Object? verifyFailureOrSuccess = null,
   }) {
     return _then(_HomeActionState(
-      verifyFailureOrSucces: null == verifyFailureOrSucces
-          ? _self.verifyFailureOrSucces
-          : verifyFailureOrSucces // ignore: cast_nullable_to_non_nullable
+      verifyFailureOrSuccess: null == verifyFailureOrSuccess
+          ? _self.verifyFailureOrSuccess
+          : verifyFailureOrSuccess // ignore: cast_nullable_to_non_nullable
               as Option<Either<StorageFailure, Unit>>,
     ));
   }

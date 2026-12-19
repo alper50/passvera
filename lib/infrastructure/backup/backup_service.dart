@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:passvera/domain/application_model.dart';
-import 'package:passvera/domain/authenticator_entry.dart';
 import 'package:passvera/domain/backup/backup_payload.dart';
 import 'package:passvera/domain/backup/backup_status.dart';
 import 'package:passvera/domain/backup/recovery_key.dart';
@@ -101,9 +100,12 @@ class BackupService {
         final pendingAtStart =
             await _storage.read(key: StorageKeys.backupPending);
 
-        final payload = await _currentVault();
+        final createdAt = DateTime.fromMillisecondsSinceEpoch(
+          DateTime.now().millisecondsSinceEpoch,
+          isUtc: true,
+        );
+        final payload = await _currentVault(createdAt: createdAt);
         if (payload.isLeft()) return payload.map((_) => unit);
-        final createdAt = DateTime.now();
         final bytes = await _codec.encode(
           payload.getOrElse(() => throw StateError('checked')),
           key,
@@ -240,25 +242,36 @@ class BackupService {
         );
       });
 
-  Future<Either<BackupFailure, BackupPayload>> _currentVault() async {
+  Future<Either<BackupFailure, BackupPayload>> _currentVault({
+    required DateTime createdAt,
+  }) async {
     final passwords = await _keys.getAllValues();
-    final authenticators = await _authenticators.getAll();
+    final authenticators = await _authenticators.loadAll();
     final tagOrder = await _keys.getTagOrder();
     return passwords.fold(
       (f) => Left(BackupFailure.unexpected(f)),
       (List<ApplicationModel> p) => authenticators.fold(
         (f) => Left(BackupFailure.unexpected(f)),
-        (List<AuthenticatorEntry> a) => tagOrder.fold(
-          (f) => Left(BackupFailure.unexpected(f)),
-          (List<String> t) => Right(
-            BackupPayload(
-              createdAt: DateTime.now(),
-              passwords: p,
-              authenticators: a,
-              tagOrder: t,
+        (loaded) {
+          if (loaded.hasCorrupted) {
+            return Left(
+              BackupFailure.unexpected(
+                'corrupted_authenticator_entries:${loaded.corruptedCount}',
+              ),
+            );
+          }
+          return tagOrder.fold(
+            (f) => Left(BackupFailure.unexpected(f)),
+            (List<String> t) => Right(
+              BackupPayload(
+                createdAt: createdAt,
+                passwords: p,
+                authenticators: loaded.entries,
+                tagOrder: t,
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

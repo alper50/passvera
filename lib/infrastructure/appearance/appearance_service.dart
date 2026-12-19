@@ -7,7 +7,7 @@ import 'package:passvera/infrastructure/keys/storage_keys.dart';
 
 /// Light/dark preference next to the other app metadata. Backups only carry
 /// vault entries and the tag order, so this stays on the device.
-@LazySingleton()
+@lazySingleton
 class AppearanceService {
   AppearanceService(this._keysService);
 

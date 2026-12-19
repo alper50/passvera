@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:passvera/application/clipboardBloc/clipboard_bloc.dart';
@@ -16,46 +15,65 @@ class AuthenticatorTile extends StatefulWidget {
     super.key,
     required this.entry,
     required this.onDelete,
+    this.clock,
   });
 
   final AuthenticatorEntry entry;
   final VoidCallback onDelete;
+
+  /// Shared 1-second UTC clock so every visible tile flips in lockstep.
+  final ValueListenable<DateTime>? clock;
 
   @override
   State<AuthenticatorTile> createState() => _AuthenticatorTileState();
 }
 
 class _AuthenticatorTileState extends State<AuthenticatorTile> {
-  Timer? _timer;
+  int? _cachedCounter;
   late String _code;
   late double _progress;
 
   @override
   void initState() {
     super.initState();
-    _tick();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _syncClock(widget.clock?.value ?? DateTime.now().toUtc());
+    widget.clock?.addListener(_onClockTick);
   }
 
   @override
   void didUpdateWidget(covariant AuthenticatorTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.entry != widget.entry) {
-      _tick();
+    if (oldWidget.clock != widget.clock) {
+      oldWidget.clock?.removeListener(_onClockTick);
+      widget.clock?.addListener(_onClockTick);
+    }
+    if (oldWidget.entry != widget.entry || oldWidget.clock != widget.clock) {
+      if (oldWidget.entry != widget.entry) {
+        _cachedCounter = null;
+      }
+      _syncClock(widget.clock?.value ?? DateTime.now().toUtc());
     }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    widget.clock?.removeListener(_onClockTick);
     super.dispose();
   }
 
-  void _tick() {
+  void _onClockTick() {
     setState(() {
-      _code = TotpGenerator.generate(widget.entry);
-      _progress = TotpGenerator.progress(period: widget.entry.period);
+      _syncClock(widget.clock!.value);
     });
+  }
+
+  void _syncClock(DateTime now) {
+    final counter = now.millisecondsSinceEpoch ~/ 1000 ~/ widget.entry.period;
+    if (_cachedCounter != counter) {
+      _cachedCounter = counter;
+      _code = TotpGenerator.generateForCounter(widget.entry, counter);
+    }
+    _progress = TotpGenerator.progress(period: widget.entry.period, at: now);
   }
 
   /// 6 digits as `123 456`, 8 digits as `1234 5678`.

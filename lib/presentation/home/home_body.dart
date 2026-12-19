@@ -22,24 +22,24 @@ class HomeBody extends StatelessWidget {
         builder: (context, state) {
           return state.maybeMap(
               orElse: () => Container(),
-              loadSuccesEmpty: (_) {
+              loadSuccessEmpty: (_) {
                 return const MyEmptyWidget();
               },
               valuesLoading: (_) {
                 return const MyCircularProgress();
               },
-              loadSucces: (succesState) {
+              loadSuccess: (successState) {
                 return Column(
                   children: [
                     // One tag means nothing to filter by.
-                    if (succesState.tags.length > 1)
+                    if (successState.tags.length > 1)
                       TagFilterBar(
-                        tags: succesState.tags,
-                        selectedTag: succesState.selectedTag,
+                        tags: successState.tags,
+                        selectedTag: successState.selectedTag,
                       ),
                     Expanded(
                       child: MyListContainer(
-                        modelsList: succesState.values,
+                        modelsList: successState.values,
                       ),
                     ),
                     Expanded(

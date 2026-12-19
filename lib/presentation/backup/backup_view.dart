@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,28 +50,64 @@ class _BackupBody extends StatefulWidget {
 class _BackupBodyState extends State<_BackupBody> {
   _Panel _panel = _Panel.main;
   String _pin = '';
+  String? _pinError;
+  Timer? _lockoutTimer;
   List<String> _words = const [];
 
   BackupSettingsBloc get _bloc => context.read<BackupSettingsBloc>();
 
+  @override
+  void dispose() {
+    _lockoutTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startLockoutTicker() {
+    _lockoutTimer?.cancel();
+    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      _bloc.add(const BackupSettingsEvent.lockoutRefreshed());
+    });
+  }
+
+  void _stopLockoutTicker() {
+    _lockoutTimer?.cancel();
+    _lockoutTimer = null;
+  }
+
   void _open(_Panel panel) {
+    _stopLockoutTicker();
+    final showLockout =
+        panel == _Panel.revealKey && _bloc.state.isPinSet && _bloc.state.isLockedOut;
     setState(() {
       _panel = panel;
       _pin = '';
+      _pinError = showLockout
+          ? 'Too many attempts. Try again in ${_bloc.state.lockoutRemainingSeconds}s'
+          : null;
       _words = const [];
     });
-    if (panel == _Panel.revealKey && !_bloc.state.isPinSet) {
-      _bloc.add(const BackupSettingsEvent.revealRequested());
+    if (panel == _Panel.revealKey) {
+      if (!_bloc.state.isPinSet) {
+        _bloc.add(const BackupSettingsEvent.revealRequested());
+      } else {
+        _bloc.add(const BackupSettingsEvent.lockoutRefreshed());
+        if (showLockout) _startLockoutTicker();
+      }
     }
   }
 
   void _closePanel() {
+    _stopLockoutTicker();
     _bloc.add(const BackupSettingsEvent.revealHidden());
     _open(_Panel.main);
   }
 
   void _onPin(String value) {
-    setState(() => _pin = value);
+    setState(() {
+      _pin = value;
+      _pinError = null;
+    });
     if (value.length == kAppPinLength) {
       _bloc.add(BackupSettingsEvent.revealRequested(pin: value));
     }
@@ -135,14 +173,33 @@ class _BackupBodyState extends State<_BackupBody> {
           listener: (context, state) => state.lockFailure.fold(
             () {},
             (f) {
-              setState(() => _pin = '');
-              showMySnackBar(
-                context: context,
-                message: f.message,
-                isError: true,
-              );
+              setState(() {
+                _pin = '';
+                _pinError = f.message;
+              });
+              if (state.isLockedOut) _startLockoutTicker();
             },
           ),
+        ),
+        BlocListener<BackupSettingsBloc, BackupSettingsState>(
+          listenWhen: (p, c) =>
+              p.lockoutRemainingSeconds != c.lockoutRemainingSeconds,
+          listener: (context, state) {
+            if (_panel != _Panel.revealKey) return;
+            if (state.isLockedOut) {
+              setState(() {
+                _pinError =
+                    'Too many attempts. Try again in ${state.lockoutRemainingSeconds}s';
+              });
+              _startLockoutTicker();
+            } else {
+              _stopLockoutTicker();
+              if (_pinError != null &&
+                  _pinError!.startsWith('Too many attempts')) {
+                setState(() => _pinError = null);
+              }
+            }
+          },
         ),
         BlocListener<BackupSettingsBloc, BackupSettingsState>(
           listenWhen: (p, c) =>
@@ -252,7 +309,9 @@ class _BackupBodyState extends State<_BackupBody> {
         return _RevealKey(
           revealed: state.revealedKey,
           pin: _pin,
+          errorText: _pinError,
           busy: state.isBusy,
+          lockedOut: state.isLockedOut,
           onPin: _onPin,
           onHide: _closePanel,
         );
@@ -574,14 +633,18 @@ class _RevealKey extends StatelessWidget {
   const _RevealKey({
     required this.revealed,
     required this.pin,
+    required this.errorText,
     required this.busy,
+    required this.lockedOut,
     required this.onPin,
     required this.onHide,
   });
 
   final RecoveryKey? revealed;
   final String pin;
+  final String? errorText;
   final bool busy;
+  final bool lockedOut;
   final ValueChanged<String> onPin;
   final VoidCallback onHide;
 
@@ -594,7 +657,8 @@ class _RevealKey extends StatelessWidget {
         child: PinPad(
           pin: pin,
           title: 'Enter PIN to show the key',
-          enabled: !busy,
+          errorText: errorText,
+          enabled: !busy && !lockedOut,
           onChanged: onPin,
         ),
       );

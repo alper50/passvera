@@ -50,10 +50,10 @@ class RestoreBloc extends Bloc<RestoreEvent, RestoreState> {
 
   Future<void> _checkVault(Emitter<RestoreState> emit) async {
     final passwords = await _keys.getAllValues();
-    final codes = await _authenticators.getAll();
+    final codes = await _authenticators.loadAll();
     // Unknown counts as non-empty: offering "replace" is the safe side.
     final hasEntries = passwords.fold((_) => true, (p) => p.isNotEmpty) ||
-        codes.fold((_) => true, (c) => c.isNotEmpty);
+        codes.fold((_) => true, (c) => c.entries.isNotEmpty || c.hasCorrupted);
     emit(state.copyWith(vaultHasEntries: hasEntries));
   }
 

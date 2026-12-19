@@ -1,9 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:passvera/domain/authenticator_entry.dart';
+import 'package:passvera/domain/authenticator_load_result.dart';
 import 'package:passvera/domain/errors/authenticator_failures.dart';
 
 abstract class IAuthenticatorRepository {
   Future<Either<AuthenticatorFailure, List<AuthenticatorEntry>>> getAll();
+
+  /// Loads valid entries and reports how many stored TOTP entries were
+  /// unreadable instead of silently dropping them.
+  Future<Either<AuthenticatorFailure, AuthenticatorLoadResult>> loadAll();
 
   Future<Either<AuthenticatorFailure, Unit>> addFromOtpAuthUri(String uri);
 

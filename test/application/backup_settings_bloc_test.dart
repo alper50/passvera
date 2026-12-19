@@ -96,6 +96,32 @@ void main() {
     expect(bloc.state.revealedKey, isNull);
   });
 
+  test('tracks and refreshes PIN lockout while revealing the key', () async {
+    final lock = FakeLockRepository(const Right(true), lockoutSeconds: 25);
+    final lockedBloc = BackupSettingsBloc(backup, lock, random: Random(5));
+    addTearDown(lockedBloc.close);
+
+    lockedBloc.add(const BackupSettingsEvent.revealRequested(pin: '1234'));
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(lockedBloc.state.revealedKey, isNull);
+    expect(lockedBloc.state.isLockedOut, isTrue);
+    expect(lockedBloc.state.lockoutRemainingSeconds, 25);
+    expect(
+      lockedBloc.state.lockFailure,
+      some(const LockFailure.lockedOut(remainingSeconds: 25)),
+    );
+
+    lock.lockoutSeconds = 0;
+    lockedBloc.add(const BackupSettingsEvent.lockoutRefreshed());
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(lockedBloc.state.isLockedOut, isFalse);
+    expect(lockedBloc.state.lockoutRemainingSeconds, 0);
+  });
+
   test('test backup tells a wrong key from the right one', () async {
     final key = RecoveryKey.generate(Random(2));
     backup

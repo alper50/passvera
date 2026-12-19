@@ -6,7 +6,7 @@ import 'package:passvera/domain/i_storage_migration.dart';
 import 'package:passvera/injection.dart';
 
 class InitializeApp {
-  static Future<void> initalize() async {
+  static Future<void> initialize() async {
     configureDependencies();
     await initFontLicence();
   }

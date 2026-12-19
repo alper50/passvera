@@ -24,6 +24,7 @@ sealed class BackupSettingsEvent with _$BackupSettingsEvent {
   const factory BackupSettingsEvent.revealRequested({String? pin}) =
       _RevealRequested;
   const factory BackupSettingsEvent.revealHidden() = _RevealHidden;
+  const factory BackupSettingsEvent.lockoutRefreshed() = _LockoutRefreshed;
 
   /// Decrypt the latest Drive backup with [words] to prove the key works.
   const factory BackupSettingsEvent.testRequested(List<String> words) =

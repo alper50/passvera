@@ -28,7 +28,7 @@ void main() {
             value: bloc,
             child: BlocBuilder<HomeBloc, HomeState>(
               builder: (context, state) => state.maybeMap(
-                loadSucces: (s) =>
+                loadSuccess: (s) =>
                     TagFilterBar(tags: s.tags, selectedTag: s.selectedTag),
                 orElse: () => const SizedBox(),
               ),
@@ -78,7 +78,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      bloc.state.maybeMap(loadSucces: (s) => s.selectedTag, orElse: () => ''),
+      bloc.state.maybeMap(loadSuccess: (s) => s.selectedTag, orElse: () => ''),
       'Social',
     );
     expect(repository.tagOrder, isEmpty, reason: 'no reorder on tap');
