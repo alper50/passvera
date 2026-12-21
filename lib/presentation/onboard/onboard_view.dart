@@ -42,8 +42,8 @@ class _OnboardViewContentState extends State<_OnboardViewContent> {
     (
       icon: Icons.qr_code_scanner_rounded,
       title: 'Codes built in',
-      description: 'Scan a QR code to keep your two-factor codes '
-          'right next to your passwords.',
+      description: 'Scan a QR code or enter a setup key to keep your '
+          'two-factor codes right next to your passwords.',
     ),
     (
       icon: Icons.pin_outlined,

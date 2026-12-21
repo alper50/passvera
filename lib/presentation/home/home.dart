@@ -12,6 +12,7 @@ import 'package:passvera/presentation/core/utils/failure_messages.dart';
 import 'package:passvera/presentation/core/widgets/clipboard_snackbar_listener.dart';
 import 'package:passvera/presentation/core/widgets/form_dialog.dart';
 import 'package:passvera/presentation/core/widgets/my_snackbar.dart';
+import 'package:passvera/presentation/home/authenticator/add_authenticator.dart';
 import 'package:passvera/presentation/home/authenticator/authenticator_body.dart';
 import 'package:passvera/presentation/home/home_body.dart';
 import 'package:passvera/presentation/home/widgets/home_mode_switch.dart';
@@ -137,15 +138,29 @@ class _ScaffoldViewState extends State<ScaffoldView>
     super.dispose();
   }
 
+  Future<void> _addAuthenticator() async {
+    final method = await showAddAuthenticatorSheet(context);
+    if (!mounted || method == null) return;
+    final bloc = context.read<AuthenticatorBloc>();
+    switch (method) {
+      case AddAuthenticatorMethod.scanQr:
+        final added = await context.router.push<bool>(const QrScanRoute());
+        if (!mounted) return;
+        if (added == true) bloc.add(const AuthenticatorEvent.loadAll());
+      case AddAuthenticatorMethod.enterKey:
+        // Saves through this bloc, which refreshes the list itself.
+        final added = await showManualEntryDialog(context: context, bloc: bloc);
+        if (!mounted) return;
+        bloc.add(const AuthenticatorEvent.clearMessages());
+        if (added) {
+          showMySnackBar(context: context, message: 'Authenticator added');
+        }
+    }
+  }
+
   Future<void> _onFabPressed() async {
     if (_tabIndex == 1) {
-      final added = await context.router.push<bool>(const QrScanRoute());
-      if (!mounted) return;
-      if (added == true) {
-        context
-            .read<AuthenticatorBloc>()
-            .add(const AuthenticatorEvent.loadAll());
-      }
+      await _addAuthenticator();
       return;
     }
 

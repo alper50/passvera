@@ -12,6 +12,9 @@ abstract class IAuthenticatorRepository {
 
   Future<Either<AuthenticatorFailure, Unit>> addFromOtpAuthUri(String uri);
 
+  /// Saves a single [entry]; fails with `keyAlreadyUsed` if its id exists.
+  Future<Either<AuthenticatorFailure, Unit>> addEntry(AuthenticatorEntry entry);
+
   Future<Either<AuthenticatorFailure, Unit>> delete({required String id});
 
   /// Saves [entries], skipping ids that already exist. Right = number added.

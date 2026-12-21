@@ -39,6 +39,13 @@ class AuthenticatorRepository implements IAuthenticatorRepository {
   }
 
   @override
+  Future<Either<AuthenticatorFailure, Unit>> addEntry(
+    AuthenticatorEntry entry,
+  ) {
+    return _notifying(_service.addEntry(entry));
+  }
+
+  @override
   Future<Either<AuthenticatorFailure, int>> addEntries(
     List<AuthenticatorEntry> entries,
   ) {

@@ -53,6 +53,7 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(_LoadAll value)? loadAll,
     TResult Function(_AddFromUri value)? addFromUri,
+    TResult Function(_AddManual value)? addManual,
     TResult Function(_Delete value)? delete,
     TResult Function(_ClearMessages value)? clearMessages,
     required TResult orElse(),
@@ -63,6 +64,8 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
         return loadAll(_that);
       case _AddFromUri() when addFromUri != null:
         return addFromUri(_that);
+      case _AddManual() when addManual != null:
+        return addManual(_that);
       case _Delete() when delete != null:
         return delete(_that);
       case _ClearMessages() when clearMessages != null:
@@ -89,6 +92,7 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
   TResult map<TResult extends Object?>({
     required TResult Function(_LoadAll value) loadAll,
     required TResult Function(_AddFromUri value) addFromUri,
+    required TResult Function(_AddManual value) addManual,
     required TResult Function(_Delete value) delete,
     required TResult Function(_ClearMessages value) clearMessages,
   }) {
@@ -98,6 +102,8 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
         return loadAll(_that);
       case _AddFromUri():
         return addFromUri(_that);
+      case _AddManual():
+        return addManual(_that);
       case _Delete():
         return delete(_that);
       case _ClearMessages():
@@ -121,6 +127,7 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(_LoadAll value)? loadAll,
     TResult? Function(_AddFromUri value)? addFromUri,
+    TResult? Function(_AddManual value)? addManual,
     TResult? Function(_Delete value)? delete,
     TResult? Function(_ClearMessages value)? clearMessages,
   }) {
@@ -130,6 +137,8 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
         return loadAll(_that);
       case _AddFromUri() when addFromUri != null:
         return addFromUri(_that);
+      case _AddManual() when addManual != null:
+        return addManual(_that);
       case _Delete() when delete != null:
         return delete(_that);
       case _ClearMessages() when clearMessages != null:
@@ -155,6 +164,9 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loadAll,
     TResult Function(String uri)? addFromUri,
+    TResult Function(String issuer, String account, String secret, int digits,
+            int period, TotpAlgorithm algorithm)?
+        addManual,
     TResult Function(String id)? delete,
     TResult Function()? clearMessages,
     required TResult orElse(),
@@ -165,6 +177,9 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
         return loadAll();
       case _AddFromUri() when addFromUri != null:
         return addFromUri(_that.uri);
+      case _AddManual() when addManual != null:
+        return addManual(_that.issuer, _that.account, _that.secret,
+            _that.digits, _that.period, _that.algorithm);
       case _Delete() when delete != null:
         return delete(_that.id);
       case _ClearMessages() when clearMessages != null:
@@ -191,6 +206,9 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
   TResult when<TResult extends Object?>({
     required TResult Function() loadAll,
     required TResult Function(String uri) addFromUri,
+    required TResult Function(String issuer, String account, String secret,
+            int digits, int period, TotpAlgorithm algorithm)
+        addManual,
     required TResult Function(String id) delete,
     required TResult Function() clearMessages,
   }) {
@@ -200,6 +218,9 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
         return loadAll();
       case _AddFromUri():
         return addFromUri(_that.uri);
+      case _AddManual():
+        return addManual(_that.issuer, _that.account, _that.secret,
+            _that.digits, _that.period, _that.algorithm);
       case _Delete():
         return delete(_that.id);
       case _ClearMessages():
@@ -223,6 +244,9 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loadAll,
     TResult? Function(String uri)? addFromUri,
+    TResult? Function(String issuer, String account, String secret, int digits,
+            int period, TotpAlgorithm algorithm)?
+        addManual,
     TResult? Function(String id)? delete,
     TResult? Function()? clearMessages,
   }) {
@@ -232,6 +256,9 @@ extension AuthenticatorEventPatterns on AuthenticatorEvent {
         return loadAll();
       case _AddFromUri() when addFromUri != null:
         return addFromUri(_that.uri);
+      case _AddManual() when addManual != null:
+        return addManual(_that.issuer, _that.account, _that.secret,
+            _that.digits, _that.period, _that.algorithm);
       case _Delete() when delete != null:
         return delete(_that.id);
       case _ClearMessages() when clearMessages != null:
@@ -321,6 +348,121 @@ class __$AddFromUriCopyWithImpl<$Res> implements _$AddFromUriCopyWith<$Res> {
           ? _self.uri
           : uri // ignore: cast_nullable_to_non_nullable
               as String,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _AddManual implements AuthenticatorEvent {
+  const _AddManual(
+      {required this.issuer,
+      required this.account,
+      required this.secret,
+      this.digits = 6,
+      this.period = 30,
+      this.algorithm = TotpAlgorithm.sha1});
+
+  final String issuer;
+  final String account;
+  final String secret;
+  @JsonKey()
+  final int digits;
+  @JsonKey()
+  final int period;
+  @JsonKey()
+  final TotpAlgorithm algorithm;
+
+  /// Create a copy of AuthenticatorEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$AddManualCopyWith<_AddManual> get copyWith =>
+      __$AddManualCopyWithImpl<_AddManual>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _AddManual &&
+            (identical(other.issuer, issuer) || other.issuer == issuer) &&
+            (identical(other.account, account) || other.account == account) &&
+            (identical(other.secret, secret) || other.secret == secret) &&
+            (identical(other.digits, digits) || other.digits == digits) &&
+            (identical(other.period, period) || other.period == period) &&
+            (identical(other.algorithm, algorithm) ||
+                other.algorithm == algorithm));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, issuer, account, secret, digits, period, algorithm);
+
+  @override
+  String toString() {
+    return 'AuthenticatorEvent.addManual(issuer: $issuer, account: $account, secret: $secret, digits: $digits, period: $period, algorithm: $algorithm)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$AddManualCopyWith<$Res>
+    implements $AuthenticatorEventCopyWith<$Res> {
+  factory _$AddManualCopyWith(
+          _AddManual value, $Res Function(_AddManual) _then) =
+      __$AddManualCopyWithImpl;
+  @useResult
+  $Res call(
+      {String issuer,
+      String account,
+      String secret,
+      int digits,
+      int period,
+      TotpAlgorithm algorithm});
+}
+
+/// @nodoc
+class __$AddManualCopyWithImpl<$Res> implements _$AddManualCopyWith<$Res> {
+  __$AddManualCopyWithImpl(this._self, this._then);
+
+  final _AddManual _self;
+  final $Res Function(_AddManual) _then;
+
+  /// Create a copy of AuthenticatorEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? issuer = null,
+    Object? account = null,
+    Object? secret = null,
+    Object? digits = null,
+    Object? period = null,
+    Object? algorithm = null,
+  }) {
+    return _then(_AddManual(
+      issuer: null == issuer
+          ? _self.issuer
+          : issuer // ignore: cast_nullable_to_non_nullable
+              as String,
+      account: null == account
+          ? _self.account
+          : account // ignore: cast_nullable_to_non_nullable
+              as String,
+      secret: null == secret
+          ? _self.secret
+          : secret // ignore: cast_nullable_to_non_nullable
+              as String,
+      digits: null == digits
+          ? _self.digits
+          : digits // ignore: cast_nullable_to_non_nullable
+              as int,
+      period: null == period
+          ? _self.period
+          : period // ignore: cast_nullable_to_non_nullable
+              as int,
+      algorithm: null == algorithm
+          ? _self.algorithm
+          : algorithm // ignore: cast_nullable_to_non_nullable
+              as TotpAlgorithm,
     ));
   }
 }

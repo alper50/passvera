@@ -207,6 +207,18 @@ class FakeAuthenticatorRepository implements IAuthenticatorRepository {
   }
 
   @override
+  Future<Either<AuthenticatorFailure, Unit>> addEntry(
+    AuthenticatorEntry entry,
+  ) async {
+    if (existing.any((e) => e.id == entry.id) ||
+        saved.any((e) => e.id == entry.id)) {
+      return const Left(AuthenticatorFailure.keyAlreadyUsed());
+    }
+    saved.add(entry);
+    return const Right(unit);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
 }

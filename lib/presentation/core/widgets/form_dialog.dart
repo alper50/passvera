@@ -545,12 +545,17 @@ class MyTextField extends StatefulWidget {
   /// and platform autofill.
   final bool isSecret;
 
+  /// For a secret that is easier to type in the clear (a 2FA setup key):
+  /// starts revealed but keeps the keyboard privacy of [isSecret].
+  final bool startRevealed;
+
   const MyTextField({
     super.key,
     required this.text,
     required this.controller,
     required this.onChanged,
     this.isSecret = false,
+    this.startRevealed = false,
   });
 
   @override
@@ -559,7 +564,7 @@ class MyTextField extends StatefulWidget {
 
 class _MyTextFieldState extends State<MyTextField> {
   bool _focused = false;
-  bool _revealed = false;
+  late bool _revealed = widget.startRevealed;
 
   @override
   Widget build(BuildContext context) {

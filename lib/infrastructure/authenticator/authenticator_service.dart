@@ -55,25 +55,33 @@ class AuthenticatorService {
   Future<Either<AuthenticatorFailure, Unit>> addFromOtpAuthUri(
     String uri,
   ) async {
-    final parsed = OtpAuthParser.parse(uri);
-    return parsed.fold(
+    return OtpAuthParser.parse(uri).fold(
       (failure) async => Left(failure),
-      (entry) async {
-        try {
-          final existing = await _storage.read(key: entry.id);
-          if (existing != null) {
-            return const Left(AuthenticatorFailure.keyAlreadyUsed());
-          }
-          await _storage.write(
-            key: entry.id,
-            value: entry.toStorageValue(),
-          );
-          return const Right(unit);
-        } catch (e) {
-          return Left(AuthenticatorFailure.unexpected(e));
-        }
-      },
+      addEntry,
     );
+  }
+
+  Future<Either<AuthenticatorFailure, Unit>> addEntry(
+    AuthenticatorEntry entry,
+  ) async {
+    if (!entry.id.startsWith(OtpAuthParser.storagePrefix)) {
+      return Left(
+        AuthenticatorFailure.unexpected(
+          ArgumentError(
+              'Entry id must start with ${OtpAuthParser.storagePrefix}'),
+        ),
+      );
+    }
+    try {
+      final existing = await _storage.read(key: entry.id);
+      if (existing != null) {
+        return const Left(AuthenticatorFailure.keyAlreadyUsed());
+      }
+      await _storage.write(key: entry.id, value: entry.toStorageValue());
+      return const Right(unit);
+    } catch (e) {
+      return Left(AuthenticatorFailure.unexpected(e));
+    }
   }
 
   Future<Either<AuthenticatorFailure, int>> addEntries(

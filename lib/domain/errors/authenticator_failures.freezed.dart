@@ -56,6 +56,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult Function(_UnsupportedType value)? unsupportedType,
     TResult Function(_KeyAlreadyUsed value)? keyAlreadyUsed,
     TResult Function(_EmptySecret value)? emptySecret,
+    TResult Function(_InvalidSecret value)? invalidSecret,
+    TResult Function(_MissingName value)? missingName,
     TResult Function(_MismatchedBatch value)? mismatchedBatch,
     TResult Function(_CorruptedEntries value)? corruptedEntries,
     required TResult orElse(),
@@ -72,6 +74,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed(_that);
       case _EmptySecret() when emptySecret != null:
         return emptySecret(_that);
+      case _InvalidSecret() when invalidSecret != null:
+        return invalidSecret(_that);
+      case _MissingName() when missingName != null:
+        return missingName(_that);
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch(_that);
       case _CorruptedEntries() when corruptedEntries != null:
@@ -101,6 +107,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     required TResult Function(_UnsupportedType value) unsupportedType,
     required TResult Function(_KeyAlreadyUsed value) keyAlreadyUsed,
     required TResult Function(_EmptySecret value) emptySecret,
+    required TResult Function(_InvalidSecret value) invalidSecret,
+    required TResult Function(_MissingName value) missingName,
     required TResult Function(_MismatchedBatch value) mismatchedBatch,
     required TResult Function(_CorruptedEntries value) corruptedEntries,
   }) {
@@ -116,6 +124,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed(_that);
       case _EmptySecret():
         return emptySecret(_that);
+      case _InvalidSecret():
+        return invalidSecret(_that);
+      case _MissingName():
+        return missingName(_that);
       case _MismatchedBatch():
         return mismatchedBatch(_that);
       case _CorruptedEntries():
@@ -142,6 +154,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult? Function(_UnsupportedType value)? unsupportedType,
     TResult? Function(_KeyAlreadyUsed value)? keyAlreadyUsed,
     TResult? Function(_EmptySecret value)? emptySecret,
+    TResult? Function(_InvalidSecret value)? invalidSecret,
+    TResult? Function(_MissingName value)? missingName,
     TResult? Function(_MismatchedBatch value)? mismatchedBatch,
     TResult? Function(_CorruptedEntries value)? corruptedEntries,
   }) {
@@ -157,6 +171,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed(_that);
       case _EmptySecret() when emptySecret != null:
         return emptySecret(_that);
+      case _InvalidSecret() when invalidSecret != null:
+        return invalidSecret(_that);
+      case _MissingName() when missingName != null:
+        return missingName(_that);
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch(_that);
       case _CorruptedEntries() when corruptedEntries != null:
@@ -185,6 +203,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult Function()? unsupportedType,
     TResult Function()? keyAlreadyUsed,
     TResult Function()? emptySecret,
+    TResult Function()? invalidSecret,
+    TResult Function()? missingName,
     TResult Function()? mismatchedBatch,
     TResult Function(int count)? corruptedEntries,
     required TResult orElse(),
@@ -201,6 +221,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed();
       case _EmptySecret() when emptySecret != null:
         return emptySecret();
+      case _InvalidSecret() when invalidSecret != null:
+        return invalidSecret();
+      case _MissingName() when missingName != null:
+        return missingName();
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch();
       case _CorruptedEntries() when corruptedEntries != null:
@@ -230,6 +254,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     required TResult Function() unsupportedType,
     required TResult Function() keyAlreadyUsed,
     required TResult Function() emptySecret,
+    required TResult Function() invalidSecret,
+    required TResult Function() missingName,
     required TResult Function() mismatchedBatch,
     required TResult Function(int count) corruptedEntries,
   }) {
@@ -245,6 +271,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed();
       case _EmptySecret():
         return emptySecret();
+      case _InvalidSecret():
+        return invalidSecret();
+      case _MissingName():
+        return missingName();
       case _MismatchedBatch():
         return mismatchedBatch();
       case _CorruptedEntries():
@@ -271,6 +301,8 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
     TResult? Function()? unsupportedType,
     TResult? Function()? keyAlreadyUsed,
     TResult? Function()? emptySecret,
+    TResult? Function()? invalidSecret,
+    TResult? Function()? missingName,
     TResult? Function()? mismatchedBatch,
     TResult? Function(int count)? corruptedEntries,
   }) {
@@ -286,6 +318,10 @@ extension AuthenticatorFailurePatterns on AuthenticatorFailure {
         return keyAlreadyUsed();
       case _EmptySecret() when emptySecret != null:
         return emptySecret();
+      case _InvalidSecret() when invalidSecret != null:
+        return invalidSecret();
+      case _MissingName() when missingName != null:
+        return missingName();
       case _MismatchedBatch() when mismatchedBatch != null:
         return mismatchedBatch();
       case _CorruptedEntries() when corruptedEntries != null:
@@ -437,6 +473,46 @@ class _EmptySecret implements AuthenticatorFailure {
   @override
   String toString() {
     return 'AuthenticatorFailure.emptySecret()';
+  }
+}
+
+/// @nodoc
+
+class _InvalidSecret implements AuthenticatorFailure {
+  const _InvalidSecret();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _InvalidSecret);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'AuthenticatorFailure.invalidSecret()';
+  }
+}
+
+/// @nodoc
+
+class _MissingName implements AuthenticatorFailure {
+  const _MissingName();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _MissingName);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'AuthenticatorFailure.missingName()';
   }
 }
 

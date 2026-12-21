@@ -99,6 +99,10 @@ class TotpGenerator {
         decodeBase32(cleaned).isNotEmpty;
   }
 
+  /// [input] as bare uppercase Base32: drops spaces, dashes and padding, so
+  /// `jbsw-y3dp ehpk==` becomes `JBSWY3DPEHPK`.
+  static String normalizeBase32(String input) => _cleanBase32(input);
+
   static String _cleanBase32(String input) =>
       input.toUpperCase().replaceAll(RegExp(r'[\s=]+'), '').replaceAll('-', '');
 

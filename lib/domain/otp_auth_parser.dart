@@ -14,6 +14,61 @@ class OtpAuthParser {
   static const int minPeriod = 10;
   static const int maxPeriod = 300;
 
+  /// Accepted code lengths.
+  static const int minDigits = 6;
+  static const int maxDigits = 8;
+
+  /// Builds an entry from a setup key typed by hand (the "can't scan the
+  /// QR?" key a service shows next to its QR code).
+  ///
+  /// At least one of [issuer] and [account] is required. [secret] may contain
+  /// spaces, dashes, padding and lowercase letters; it is stored normalized.
+  static Either<AuthenticatorFailure, AuthenticatorEntry> fromManual({
+    required String issuer,
+    required String account,
+    required String secret,
+    int digits = 6,
+    int period = 30,
+    TotpAlgorithm algorithm = TotpAlgorithm.sha1,
+  }) {
+    final trimmedIssuer = issuer.trim();
+    final trimmedAccount = account.trim();
+    if (trimmedIssuer.isEmpty && trimmedAccount.isEmpty) {
+      return const Left(AuthenticatorFailure.missingName());
+    }
+
+    final normalized = TotpGenerator.normalizeBase32(secret);
+    if (normalized.isEmpty) {
+      return const Left(AuthenticatorFailure.emptySecret());
+    }
+    if (!TotpGenerator.isValidBase32(normalized)) {
+      return const Left(AuthenticatorFailure.invalidSecret());
+    }
+
+    if (digits < minDigits ||
+        digits > maxDigits ||
+        period < minPeriod ||
+        period > maxPeriod) {
+      return Left(
+        AuthenticatorFailure.unexpected(
+          ArgumentError('Unsupported digits ($digits) or period ($period)'),
+        ),
+      );
+    }
+
+    return Right(
+      AuthenticatorEntry(
+        id: buildStorageId(issuer: trimmedIssuer, account: trimmedAccount),
+        issuer: trimmedIssuer,
+        account: trimmedAccount,
+        secret: normalized,
+        digits: digits,
+        period: period,
+        algorithm: algorithm,
+      ),
+    );
+  }
+
   /// Returns an entry whose [AuthenticatorEntry.id] is already the storage key.
   static Either<AuthenticatorFailure, AuthenticatorEntry> parse(String rawUri) {
     final trimmed = rawUri.trim();
@@ -66,7 +121,10 @@ class OtpAuthParser {
 
     final digits = int.tryParse(params['digits'] ?? '') ?? 6;
     final period = int.tryParse(params['period'] ?? '') ?? 30;
-    if (digits < 6 || digits > 8 || period < minPeriod || period > maxPeriod) {
+    if (digits < minDigits ||
+        digits > maxDigits ||
+        period < minPeriod ||
+        period > maxPeriod) {
       return const Left(AuthenticatorFailure.invalidQr());
     }
 

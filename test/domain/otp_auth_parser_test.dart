@@ -60,4 +60,85 @@ void main() {
     expect(TotpGenerator.isValidBase32('JBSWY3DP0'), isFalse);
     expect(TotpGenerator.isValidBase32(''), isFalse);
   });
+
+  group('fromManual', () {
+    test('normalizes a hand-typed key and keeps the given options', () {
+      final entry = OtpAuthParser.fromManual(
+        issuer: ' GitHub ',
+        account: 'me@example.com',
+        secret: 'jbsw-y3dp ehpk 3pxp==',
+        digits: 8,
+        period: 60,
+        algorithm: TotpAlgorithm.sha256,
+      ).getOrElse(() => throw StateError('fromManual failed'));
+
+      expect(entry.issuer, 'GitHub');
+      expect(entry.account, 'me@example.com');
+      expect(entry.secret, 'JBSWY3DPEHPK3PXP');
+      expect(entry.digits, 8);
+      expect(entry.period, 60);
+      expect(entry.algorithm, TotpAlgorithm.sha256);
+    });
+
+    test('gets the same id as the QR of the same account', () {
+      final manual = OtpAuthParser.fromManual(
+        issuer: 'GitHub',
+        account: 'me@example.com',
+        secret: 'JBSWY3DP',
+      ).getOrElse(() => throw StateError('fromManual failed'));
+      final scanned = OtpAuthParser.parse(
+        'otpauth://totp/GitHub:me%40example.com?secret=JBSWY3DP',
+      ).getOrElse(() => throw StateError('parse failed'));
+
+      expect(manual.id, scanned.id);
+    });
+
+    test('needs a service or an account name', () {
+      expect(
+        OtpAuthParser.fromManual(issuer: ' ', account: '', secret: 'JBSWY3DP'),
+        const Left<AuthenticatorFailure, AuthenticatorEntry>(
+          AuthenticatorFailure.missingName(),
+        ),
+      );
+      expect(
+        OtpAuthParser.fromManual(issuer: '', account: 'me', secret: 'JBSWY3DP')
+            .isRight(),
+        isTrue,
+      );
+    });
+
+    test('reports a missing key apart from a mistyped one', () {
+      expect(
+        OtpAuthParser.fromManual(issuer: 'x', account: '', secret: ' - '),
+        const Left<AuthenticatorFailure, AuthenticatorEntry>(
+          AuthenticatorFailure.emptySecret(),
+        ),
+      );
+      for (final secret in ['JBSW1Y3DP', 'JBSW Y3DP 0', '!!!!', 'A']) {
+        expect(
+          OtpAuthParser.fromManual(issuer: 'x', account: '', secret: secret),
+          const Left<AuthenticatorFailure, AuthenticatorEntry>(
+            AuthenticatorFailure.invalidSecret(),
+          ),
+          reason: secret,
+        );
+      }
+    });
+
+    test('rejects digits and periods out of range', () {
+      for (final (digits, period) in [(5, 30), (9, 30), (6, 5), (6, 600)]) {
+        expect(
+          OtpAuthParser.fromManual(
+            issuer: 'x',
+            account: '',
+            secret: 'JBSWY3DP',
+            digits: digits,
+            period: period,
+          ).isLeft(),
+          isTrue,
+          reason: '$digits/$period',
+        );
+      }
+    });
+  });
 }

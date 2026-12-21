@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 import 'package:passvera/domain/authenticator_entry.dart';
 import 'package:passvera/domain/errors/authenticator_failures.dart';
 import 'package:passvera/domain/i_authenticator_repository.dart';
+import 'package:passvera/domain/otp_auth_parser.dart';
 
 part 'authenticator_event.dart';
 part 'authenticator_state.dart';
@@ -45,33 +46,23 @@ class AuthenticatorBloc extends Bloc<AuthenticatorEvent, AuthenticatorState> {
         },
         addFromUri: (e) async {
           emit(state.copyWith(isLoading: true, addFailureOrSuccess: none()));
-          final result = await _repository.addFromOtpAuthUri(e.uri);
-          await result.fold(
-            (failure) async => emit(
-              state.copyWith(
-                isLoading: false,
-                addFailureOrSuccess: optionOf(Left(failure)),
-              ),
-            ),
-            (_) async {
-              final refreshed = await _repository.getAll();
-              refreshed.fold(
-                (failure) => emit(
-                  state.copyWith(
-                    isLoading: false,
-                    addFailureOrSuccess: optionOf(Left(failure)),
-                  ),
-                ),
-                (entries) => emit(
-                  state.copyWith(
-                    isLoading: false,
-                    entries: entries,
-                    addFailureOrSuccess: optionOf(const Right(unit)),
-                  ),
-                ),
-              );
-            },
+          await _afterAdd(await _repository.addFromOtpAuthUri(e.uri), emit);
+        },
+        addManual: (e) async {
+          emit(state.copyWith(isLoading: true, addFailureOrSuccess: none()));
+          final parsed = OtpAuthParser.fromManual(
+            issuer: e.issuer,
+            account: e.account,
+            secret: e.secret,
+            digits: e.digits,
+            period: e.period,
+            algorithm: e.algorithm,
           );
+          final result = await parsed.fold(
+            (failure) async => Left<AuthenticatorFailure, Unit>(failure),
+            _repository.addEntry,
+          );
+          await _afterAdd(result, emit);
         },
         delete: (e) async {
           emit(state.copyWith(isLoading: true, deleteFailureOrSuccess: none()));
@@ -115,4 +106,31 @@ class AuthenticatorBloc extends Bloc<AuthenticatorEvent, AuthenticatorState> {
   }
 
   final IAuthenticatorRepository _repository;
+
+  /// Reports an add and, when it saved, refreshes the list.
+  Future<void> _afterAdd(
+    Either<AuthenticatorFailure, Unit> result,
+    Emitter<AuthenticatorState> emit,
+  ) async {
+    if (result.isLeft()) {
+      emit(state.copyWith(isLoading: false, addFailureOrSuccess: some(result)));
+      return;
+    }
+    final refreshed = await _repository.getAll();
+    refreshed.fold(
+      (failure) => emit(
+        state.copyWith(
+          isLoading: false,
+          addFailureOrSuccess: optionOf(Left(failure)),
+        ),
+      ),
+      (entries) => emit(
+        state.copyWith(
+          isLoading: false,
+          entries: entries,
+          addFailureOrSuccess: optionOf(const Right(unit)),
+        ),
+      ),
+    );
+  }
 }

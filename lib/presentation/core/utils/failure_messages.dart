@@ -32,7 +32,10 @@ extension AuthenticatorFailureMessage on AuthenticatorFailure {
         invalidQr: () => 'Invalid authenticator QR',
         unsupportedType: () => 'Only TOTP QR codes are supported',
         keyAlreadyUsed: () => 'This account is already added',
-        emptySecret: () => 'QR has no secret',
+        emptySecret: () => 'Secret key is missing',
+        invalidSecret: () =>
+            'Setup key is not valid. Use only letters A-Z and digits 2-7',
+        missingName: () => 'Enter a service or account name',
         mismatchedBatch: () =>
             'This QR belongs to a different Google Authenticator export',
         corruptedEntries: (count) => count == 1
